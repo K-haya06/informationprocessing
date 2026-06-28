@@ -1,0 +1,1043 @@
+情報処理1レポート(07)(11月24日出題)
+
+AF24025 木口颯人
+
+[07-1]
+bfileo1_7_2.cとbfileo1_8_2.cを参考にして、
+
+    バイナリファイル for_report11-2-0.datから、
+        2バイト入力してshort型変数 data_s1に格納し、
+        5文字入力してchar型配列sに格納して 終端文字を設定し、 sと"info4"が一致しなければ その旨のメッセージを画面表示してプログラムを終了し、 そうでなければ、
+        2バイト入力してshort型変数 data_s2に格納し、 data_s2がdata_s1の2倍でなければ その旨のメッセージを画面表示してプログラムを終了し、 そうでなければ、
+        data_s2に格納されている値分の int型変数を格納する領域を確保して その先頭アドレスをarray_iに設定してから、
+        ファイルから4バイトdata_s2個分入力したものを 確保した領域に格納し、
+        data_s1, s, data_s2についてはそのままで、 4バイトdata_s2個分については それぞれを
+
+        倍してから バイナリファイルreport11-2-0new.datに出力 
+    してください。 正しく計算するために、係数中の整数定数には小数点を用い、 整数変数を一旦double型に変換してから計算し、 あらためて配列の要素に代入する際に int型に変換することに注意してください。
+    作成したプログラムを用いて、バイナリファイル for_report11-2-1.datについて入力してみて下さい。
+    作成したプログラムを用いて、バイナリファイル for_report11-2-2.datについて入力してみて下さい。 
+
+次の雛型プログラムファイルを参考にしてもかまいません。
+report11-2p.c
+
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+int main(void){
+  /***ここに何か書く(変数の宣言)***/
+
+  fp=fopen/***ここに何か書く***/
+    /***ここに何か書く(ファイルオープンエラー処理)***/
+
+    chk=fread/***ここに何か書く(data_s1への読み込み)***/
+    /***ここに何か書く(読み込みエラー処理)***/
+
+    chk=fread/***ここに何か書く(sへの読み込み)***/
+    /***ここに何か書く***/
+    /***ここに何か書く(sの終端文字設定)***/
+    /***ここに何か書く(sと"info4"の比較とその結果による処理)***/
+
+    chk=fread/***ここに何か書く(data_s2への読み込み)***/
+    /***ここに何か書く(読み込みエラー処理)***/
+    /***ここに何か書く(data_s2とdata_s1の比較とその結果による処理)***/
+
+    /***ここに何か書く(int型data_s2個分の領域を確保してその先頭アドレスをarray_iに代入)***/
+    /***ここに何か書く(領域確保できなかった場合のエラー処理)***/
+
+    /***ここに何か書く(array_iへの読み込み)***/
+    /***ここに何か書く(読み込みエラー処理)***/
+
+    fclose/***ここに何か書く***/
+
+    /***ここに何か書く(array_iの各数値の変換)***/
+
+    fp=fopen/***ここに何か書く***/
+    /***ここに何か書く(ファイルオープンエラー処理)***/
+
+    chk=fwrite/***data_s1の書き込み***/
+    /***ここに何か書く(書き込みエラー処理)***/
+
+    chk=fwrite/***sの書き込み***/
+    /***ここに何か書く(書き込みエラー処理)***/
+
+    chk=fwrite/***data_s2の書き込み***/
+    /***ここに何か書く(書き込みエラー処理)***/
+
+    chk=fwrite/***array_iの書き込み***/
+    /***ここに何か書く(書き込みエラー処理)***/
+
+    fclose/***ここに何か書く***/
+
+    /***malloc関数で確保した領域の解放***/
+    /***ここに何か書く***/
+    
+    return 0;
+}
+
+[解答]
+以下に入力ファイルをfor_report11-2-0.datとしたときのソースコードreport07-1.cを示す。
+
+===report07-1===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+int main(void){
+  FILE *fp;
+  int chk;
+  short data_s1;
+  char s[6];
+  short data_s2;
+  int *array_i;
+  int i;
+
+  fp=fopen("for_report11-2-0.dat", "rb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+
+  chk=fread(&data_s1, sizeof(data_s1), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  chk=fread(s, sizeof(s[0]), sizeof(s)/sizeof(s[0])-1, fp);
+  if(chk<(int)(sizeof(s)/sizeof(s[0])-1)){
+    printf("Read Error\n");
+    exit(1);
+  }
+  s[(int)(sizeof(s)/sizeof(s[0])-1)]='\0';
+  if(strcmp(s, "info4")!=0){
+    printf("s is not \"info4\".\n");
+    exit(1);
+  }
+
+  chk=fread(&data_s2, sizeof(data_s2), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+  if(data_s2!=data_s1*2){
+    printf("data_s2はdata_s1の2倍ではない. data_s1=%d, data_s2=%d\n", data_s1, data_s2);
+    exit(1);
+  }
+
+  array_i=malloc(data_s2*sizeof(int));
+  if(array_i==NULL){
+    printf("Out of Memory\n");
+    exit(1);
+  }
+  chk=fread(array_i, sizeof(int), data_s2, fp);
+  if(chk<data_s2){
+    printf("Read Error\n");
+    free(array_i);
+    exit(1);
+  }
+  
+  fclose(fp);
+
+  for(i=0; i<data_s2; i++){
+    array_i[i]=(int)((double)array_i[i]*(3.0*(double)i+0.8));
+  }
+
+  fp=fopen("report11-2-0new.dat", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+
+  chk=fwrite(&data_s1, sizeof(data_s1), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  chk=fwrite(s, sizeof(s[0]), strlen(s), fp);
+  if(chk<strlen(s)){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  chk=fwrite(&data_s2, sizeof(data_s2), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  chk=fwrite(array_i, sizeof(int), data_s2, fp);
+  if(chk<data_s2){
+    printf("Write Error\n");
+    free(array_i);
+    exit(1);
+  }
+
+  fclose(fp);
+
+  free(array_i);
+    
+  return 0;
+}
+===ここまでreport07-1===
+
+入力ファイルをfor_report11-2-0.datとしたとき、実行結果は何も表示されなかった。作成したファイルをバイナリモードで閲覧した結果を示す。
+===ここから閲覧結果===
+02 00 69 6E 66 6F 34 04 00 02 00 00 00 07 00 00
+00 06 00 00 00 00 00 00 00
+===ここまで閲覧結果===
+
+次に入力ファイルをfor_report11-2-1.datに変更したときの実行結果を示す
+===ここから実行結果===
+s is not "info4".
+===ここまで実行結果===
+
+次に入力ファイルをfor_report11-2-2.datに変更したときの実行結果を示す
+===ここから実行結果===
+data_s2はdata_s1の2倍ではない. data_s1=2, data_s2=6
+===ここまで実行結果===
+
+[07-2]
+レポート課題05の問3で作成したWAVファイル pcm-8000Hz-1c-2byte-1000Hz-2sec.wavを入力して、 音量が線形に減衰して最終的に音量0になるように加工して バイナリファイルpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavを 出力するプログラムを作成して下さい。 次の問題を解いてからの方が良いと思います。 また、 このファイルや このファイルなど、 リニアPCM16ビット符号付きモノラルWAVEファイルならば サンプリング周波数や時間に関係なく線形減衰ファイルが得られることを 確認してみて下さい。 次の雛型を用いてもかまいません。
+wave-decayp.c
+
+#include<stdio.h>
+#include<limits.h>
+#include<math.h>
+#include<stdlib.h>
+#include<string.h>
+
+int main(void){
+  FILE *fp;
+
+  /***文字列"RIFF"の宣言・設定***/
+  char s_riff[/***ここに絶対何か書く***/];
+
+  /***文字列"WAVE"の宣言・設定***/
+  char s_wave[/***ここに絶対何か書く***/];
+  /***ファイルサイズWholeSizeの宣言***/
+  int WholeSize;
+
+  /***文字列"fmt "の宣言・設定***/
+  char s_fmt[/***ここに絶対何か書く***/];
+  /***fmtチャンクサイズの宣言***/
+  int FmtChunkSize;
+  /***↓フォーマットID:FmtIDを宣言・設定***/
+  short FmtId;
+  /***↓チャネル数Channelを宣言・設定***/
+  short Channel;
+  /***↓サンプリングレートSamplingRateを宣言・設定***/
+  int SamplingRate;
+  /***↓データ速度DataVelocityを宣言***/
+  int DataVelocity;
+  /***↓ブロックサイズBlockSizeを宣言・設定***/
+  short BlockSize;
+  /***↓サンプル単位ビット数を設定***/
+  short Bps;
+
+  /***文字列"data"の設定***/
+  char s_data[/***ここに絶対何か書く***/];
+  /***↓dataチャンクサイズを宣言***/
+  int DataChunkSize;
+  /***↓波形データ格納用領域を指すポインタ変数を宣言***/
+  short *wave;
+
+  int i, chk;
+
+  /***入力ファイルのオープン***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_riffへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_riffの末尾要素に終端文字の設定***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_riffと"RIFF"が一致しなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓WholeSizeへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_waveへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_waveの末尾要素に終端文字の設定***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_waveと"WAVE"が一致しなければプログラム終了***/
+  /***ここに何か書く***/
+	
+
+  /***ここからfmtチャンクの入力***/
+	
+  /***↓s_fmtへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_fmtの末尾要素に終端文字の設定***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_fmtと"fmt "が一致しなければプログラム終了***/
+  /***ここに何か書く***/
+	
+  /***↓FmtChunkSizeへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓FmtChunkSizeが適切でなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓FmtIdへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓FmtIdが適切でなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓Channelへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓Channelが適切でなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓SamplingRateへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓DataVelocityへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓BlockSizeへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓Bpsへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓Bpsが16でなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓DataVelocityが適切でなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓BlockSizeが適切でなければプログラム終了***/
+  /***ここに何か書く***/
+
+
+  /***ここまでfmtチャンクの入力***/
+  /***ここからdataチャンクの入力***/
+	
+  /***↓s_dataへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_dataの末尾要素に終端文字の設定***/
+  /***ここに絶対何か書く***/
+
+  /***↓s_dataと"data"が一致しなければプログラム終了***/
+  /***ここに何か書く***/
+
+  /***↓DataChunkSizeへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***↓WholeSizeが適切でなければプログラムの終了***/
+  /***ここに何か書く***/
+
+  /***↓waveの領域確保***/
+  /***ここに絶対何か書く***/
+
+  /***↓waveへの入力***/
+  /***ここに絶対何か書く***/
+
+  /***ここまでdataチャンクのファイル出力***/
+  /***↑ファイル入力の終了***/
+  fclose(fp);
+
+  /***波形データの加工***/
+  /***ここに何か書く***/
+
+  /***出力ファイルのオープン***/
+  /***ここに絶対何か書く***/
+
+  /***↓"RIFF"のファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓WholeSizeのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓"WAVE"のファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***ここからfmtチャンクのファイル出力***/
+	
+  /***↓"fmt "のファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓fmtチャンクサイズFmtChunkSizeのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓フォーマットID:FmtIdのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓チャネル数Channelのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓サンプリングレートSamplingRateのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓データ速度DataVelocityのファイル出力***/
+  /***ここに絶対何か書く***/
+
+
+  /***↓ブロックサイズBlockSizeのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓サンプル単位ビット数Bpsのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***ここまでfmtチャンクのファイル出力***/
+  /***ここからdataチャンクのファイル出力***/
+	
+  /***↓"data"のファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓dataチャンクサイズDataChunkSizeのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***↓波形データwaveのファイル出力***/
+  /***ここに絶対何か書く***/
+
+  /***ここまでdataチャンクのファイル出力***/
+	
+  fclose(fp);
+
+  /***malloc関数で確保した領域の解放***/
+  /***ここに絶対何か書く***/
+
+  return 0;
+}
+
+[解答]
+以下に入力ファイルをpcm-8000Hz-1c-2byte-1000Hz-2sec.wavとしたときのソースコードreport07-2.cを示す。
+
+===ここからreport07-2.c===
+#include<stdio.h>
+#include<limits.h>
+#include<math.h>
+#include<stdlib.h>
+#include<string.h>
+
+int main(void){
+  FILE *fp;
+
+  /***文字列"RIFF"の宣言・設定***/
+  char s_riff[5];
+
+  /***文字列"WAVE"の宣言・設定***/
+  char s_wave[5];
+  /***ファイルサイズWholeSizeの宣言***/
+  int WholeSize;
+
+  /***文字列"fmt "の宣言・設定***/
+  char s_fmt[5];
+  /***fmtチャンクサイズの宣言***/
+  int FmtChunkSize;
+  /***↓フォーマットID:FmtIDを宣言・設定***/
+  short FmtId;
+  /***↓チャネル数Channelを宣言・設定***/
+  short Channel;
+  /***↓サンプリングレートSamplingRateを宣言・設定***/
+  int SamplingRate;
+  /***↓データ速度DataVelocityを宣言***/
+  int DataVelocity;
+  /***↓ブロックサイズBlockSizeを宣言・設定***/
+  short BlockSize;
+  /***↓サンプル単位ビット数を設定***/
+  short Bps;
+
+  /***文字列"data"の設定***/
+  char s_data[5];
+  /***↓dataチャンクサイズを宣言***/
+  int DataChunkSize;
+  /***↓波形データ格納用領域を指すポインタ変数を宣言***/
+  short *wave;
+
+  int i, chk;
+
+  /***入力ファイルのオープン***/
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec.wav", "rb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+
+  /***↓s_riffへの入力***/
+  chk=fread(s_riff, sizeof(s_riff[0]), 4, fp);
+  if(chk<4){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓s_riffの末尾要素に終端文字の設定***/
+  s_riff[4]='\0';
+
+  /***↓s_riffと"RIFF"が一致しなければプログラム終了***/
+  if(strcmp(s_riff, "RIFF")!=0){
+    printf("s_riff is not \"RIFF\".\n");
+    exit(1);
+  }
+
+  /***↓WholeSizeへの入力***/
+  chk=fread(&WholeSize, sizeof(WholeSize), 1, fp);
+  if(chk<1){
+    printf("Read Error");
+    exit(1);
+  }
+
+  /***↓s_waveへの入力***/
+  chk=fread(s_wave, sizeof(s_wave[0]), 4, fp);
+  if(chk<4){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓s_waveの末尾要素に終端文字の設定***/
+  s_wave[4]='\0';
+
+  /***↓s_waveと"WAVE"が一致しなければプログラム終了***/
+  if(strcmp(s_wave, "WAVE")!=0){
+    printf("s_wave is not \"WAVE\".\n");
+    exit(1);
+  }
+	
+  /***ここからfmtチャンクの入力***/
+	
+  /***↓s_fmtへの入力***/
+  chk=fread(s_fmt, sizeof(s_fmt[0]), 4, fp);
+  if(chk<4){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓s_fmtの末尾要素に終端文字の設定***/
+  s_fmt[4]='\0';
+
+  /***↓s_fmtと"fmt "が一致しなければプログラム終了***/
+  if(strcmp(s_fmt, "fmt ")!=0){
+    printf("s_fmt is not \"fmt \".\n");
+    exit(1);
+  }
+	
+  /***↓FmtChunkSizeへの入力***/
+  chk=fread(&FmtChunkSize, sizeof(FmtChunkSize), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓FmtChunkSizeが適切でなければプログラム終了***/
+  if(FmtChunkSize!=16){
+    printf("FmtChunkSize is not 16\n");
+    exit(1);
+  }
+
+  /***↓FmtIdへの入力***/
+  chk=fread(&FmtId, sizeof(FmtId), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓FmtIdが適切でなければプログラム終了***/
+  if(FmtId!=1){
+    printf("FmtId is not 1\n");
+    exit(1);
+  }
+
+  /***↓Channelへの入力***/
+  chk=fread(&Channel, sizeof(Channel), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓Channelが適切でなければプログラム終了***/
+  if(Channel!=1){
+    printf("Channel is not 1\n");
+    exit(1);
+  }
+
+  /***↓SamplingRateへの入力***/
+  chk=fread(&SamplingRate, sizeof(SamplingRate), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓DataVelocityへの入力***/
+  chk=fread(&DataVelocity, sizeof(DataVelocity), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓BlockSizeへの入力***/
+  chk=fread(&BlockSize, sizeof(BlockSize), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓Bpsへの入力***/
+  chk=fread(&Bps, sizeof(Bps), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓Bpsが16でなければプログラム終了***/
+  if(Bps!=16){
+    printf("Bps is not 16\n");
+    exit(1);
+  }
+
+  /***↓DataVelocityが適切でなければプログラム終了***/
+  if(DataVelocity!=SamplingRate*Bps/(8*Channel)){
+    printf("DataVelocity is not SamplingRate*Bps/(8*Channel)\n");
+    exit(1);
+  }
+
+  /***↓BlockSizeが適切でなければプログラム終了***/
+  if(BlockSize!=Bps/(8*Channel)){
+    printf("BlockSize is not Bps/(8*Channel)\n");
+    exit(1);
+  }
+
+  /***ここまでfmtチャンクの入力***/
+  /***ここからdataチャンクの入力***/
+	
+  /***↓s_dataへの入力***/
+  chk=fread(s_data, sizeof(s_data[0]), 4, fp);
+  if(chk<4){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓s_dataの末尾要素に終端文字の設定***/
+  s_data[4]='\0';
+
+  /***↓s_dataと"data"が一致しなければプログラム終了***/
+  if(strcmp(s_data, "data")!=0){
+    printf("s_data is not \"data\".\n");
+    exit(1);
+  }
+
+  /***↓DataChunkSizeへの入力***/
+  chk=fread(&DataChunkSize, sizeof(DataChunkSize), 1, fp);
+  if(chk<1){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***↓WholeSizeが適切でなければプログラムの終了***/
+  if(WholeSize!=strlen(s_wave)+strlen(s_fmt)+sizeof(FmtChunkSize)+FmtChunkSize+strlen(s_data)+sizeof(DataChunkSize)+DataChunkSize){
+    printf("WholeSize is not incorrect \n");
+    exit(1);
+  }
+
+  /***↓waveの領域確保***/
+  wave=malloc(DataChunkSize);
+  if(wave==NULL){
+    printf("Out of Memory\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓waveへの入力***/
+  chk=fread(wave, sizeof(wave[0]), DataChunkSize/sizeof(wave[0]), fp);
+  if(chk<DataChunkSize/sizeof(wave[0])){
+    printf("Read Error\n");
+    exit(1);
+  }
+
+  /***ここまでdataチャンクのファイル出力***/
+  /***↑ファイル入力の終了***/
+  fclose(fp);
+
+  /***波形データの加工***/
+  for(i=0;i<(int)(DataChunkSize/sizeof(wave[0]));i++){
+    wave[i]=(short)((double)wave[i]*(1.0-((double)i)/(DataChunkSize/sizeof(wave[0]))));
+  }
+
+  /***出力ファイルのオープン***/
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wav", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+
+  /***↓"RIFF"のファイル出力***/
+  chk=fwrite(s_riff, sizeof(s_riff[0]), 4, fp);
+  if(chk<4){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓WholeSizeのファイル出力***/
+  chk=fwrite(&WholeSize, sizeof(WholeSize), 1, fp);
+  if(chk<1){
+    printf("Write Error");
+    exit(1);
+  }
+
+  /***↓"WAVE"のファイル出力***/
+  chk=fwrite(s_wave, sizeof(s_wave[0]), 4, fp);
+  if(chk<4){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***ここからfmtチャンクのファイル出力***/
+	
+  /***↓"fmt "のファイル出力***/
+  chk=fwrite(s_fmt, sizeof(s_fmt[0]), 4, fp);
+  if(chk<4){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓fmtチャンクサイズFmtChunkSizeのファイル出力***/
+  chk=fwrite(&FmtChunkSize, sizeof(FmtChunkSize), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓フォーマットID:FmtIdのファイル出力***/
+  chk=fwrite(&FmtId, sizeof(FmtId), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓チャネル数Channelのファイル出力***/
+  chk=fwrite(&Channel, sizeof(Channel), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓サンプリングレートSamplingRateのファイル出力***/
+  chk=fwrite(&SamplingRate, sizeof(SamplingRate), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓データ速度DataVelocityのファイル出力***/
+  chk=fwrite(&DataVelocity, sizeof(DataVelocity), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓ブロックサイズBlockSizeのファイル出力***/
+  chk=fwrite(&BlockSize, sizeof(BlockSize), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓サンプル単位ビット数Bpsのファイル出力***/
+  chk=fwrite(&Bps, sizeof(Bps), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***ここまでfmtチャンクのファイル出力***/
+  /***ここからdataチャンクのファイル出力***/
+	
+  /***↓"data"のファイル出力***/
+  chk=fwrite(s_data, sizeof(s_data[0]), 4, fp);
+  if(chk<4){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓dataチャンクサイズDataChunkSizeのファイル出力***/
+  chk=fwrite(&DataChunkSize, sizeof(DataChunkSize), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***↓波形データwaveのファイル出力***/
+  chk=fwrite(wave, sizeof(wave[0]), DataChunkSize/sizeof(wave[0]), fp);
+  if(chk<DataChunkSize/sizeof(wave[0])){
+    printf("Write Error\n");
+    exit(1);
+  }
+
+  /***ここまでdataチャンクのファイル出力***/
+	
+  fclose(fp);
+
+  /***malloc関数で確保した領域の解放***/
+  free(wave);
+
+  return 0;
+}
+===ここまでreport07-2.c===
+
+入力ファイルをpcm-8000Hz-1c-2byte-1000Hz-2sec.wavにしたとき、出力されたpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavの音声を出力したところ、線形減衰する音声が確認できた。
+次に、端末で入力ファイルをpcm-8000Hz-1c-2byte-1000Hz-2sec.wavにしたとき、出力されたpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavの音声を出力した際の実行結果を示す。
+
+===ここから実行結果===
+sox:      SoX v14.4.2
+sox INFO formats: detected file format type `wav'
+
+Input File     : 'pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wav'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+File Size      : 32.0k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:100%  00:00:02.00 [00:00:00.00] Out:16.0k [!=====|=====!]        Clip:0    
+Done.
+===ここまで実行結果===
+
+入力ファイルをsiren08.wavにしたとき、出力されたpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavの音声を出力したところ、線形減衰する音声が確認できた。
+次に、端末で入力ファイルをsiren08.wavにしたとき、出力されたpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavの音声を出力した際の実行結果を示す。
+
+===ここから実行結果===
+sox INFO formats: detected file format type `wav'
+
+Input File     : 'pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wav'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:08.00 = 64028 samples ~ 600.263 CDDA sectors
+File Size      : 128k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:08.00 = 64028 samples ~ 600.263 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:100%  00:00:08.00 [00:00:00.00] Out:64.0k [      |      ] Hd:0.4 Clip:0    
+Done.
+===ここまで実行結果===
+
+入力ファイルをfanfare_c1.wavにしたとき、出力されたpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavの音声を出力したところ、線形減衰する音声が確認できた。
+次に、端末で入力ファイルをfanfare_c1.wavにしたとき、出力されたpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wavの音声を出力した際の実行結果を示す。
+
+===ここから実行結果===
+sox:      SoX v14.4.2
+sox INFO formats: detected file format type `wav'
+sox INFO wav: User options overriding rate read in .wav header
+
+Input File     : 'pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wav'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:01:04.38 = 515072 samples ~ 4828.8 CDDA sectors
+File Size      : 1.03M
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:01:04.38 = 515072 samples ~ 4828.8 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:100%  00:01:04.38 [00:00:00.00] Out:515k  [      |      ]        Clip:0    
+Done.
+===ここまで実行結果===
+
+[07-3]
+上の問を解くための考察として、 次の「あ」から「き」に適切に埋めてください。
+
+    まず入力ファイルから各データを入力して 対応する変数に格納していきます。
+
+        文字列"RIFF"が格納されるはずの文字型配列を s_riffとします。 s_riffの型はcharで、 その要素数は、文字列"RIFF"の文字数と 終端文字分を合わせた「あ」にします。
+        ファイルサイズから8を差し引いた大きさが格納されるはずの変数を WholeSizeとします。 これを4バイトで格納するのでint型で宣言します。
+        文字列"WAVE"が格納されるはずの文字型配列を s_waveとします。 s_waveの型はcharで、 その要素数は、文字列"WAVE"の文字数と終端文字分を合わせた 「い」にします。 
+
+    ここからfmtチャンクの入力に必要な変数を宣言していきます。
+        まず文字列"fmt "が格納されるはずの文字型配列を s_fmtとします。 s_fmtの型はcharで、 その要素数は、文字列"fmt "の文字数と終端文字分を合わせた 「う」にします。
+        次にfmtチャンクサイズからチャンク名("fmt ")と チャンクサイズを格納する分を差し引いた大きさが 格納されるはずの変数を FmtChunkSizeとします。 これを4バイトで格納するのでint型で宣言します。
+        次にフォーマットIDが格納されるはずの変数を FmtIdとします。 これを2バイトで格納するのでshort型で宣言します。
+        次にチャネル数が格納されるはずの変数を Channelとします。 これを2バイトで格納するのでshort型で宣言します。
+        次にサンプリングレートが格納されるはずの変数を SamplingRateとします。 これを4バイトで格納するのでint型で宣言します。
+        次にデータ速度が格納されるはずの変数を DataVelocityとします。 これを4バイトで格納するのでint型で宣言します。
+        次にブロックサイズが格納されるはずの変数を BlockSizeとします。 これを2バイトで格納するのでshort型で宣言します。
+        次に単位ビット数が格納されるはずの変数を Bpsとします。 これを2バイトで格納するのでshort型で宣言します。
+        場合によっては入力対象のWAVファイルに拡張部分が格納されていて これを入力しなければならないこともありますが、 本課題では無視します。 
+    これでfmtチャンクの入力に必要な変数の宣言が終りました。
+
+    場合によっては入力対象のWAVファイルにfactチャンクが格納されていて これを入力しなければならないこともありますが、 本課題では無視します。
+
+    ここからdataチャンクの入力に必要な変数の宣言を行います。
+        まず文字列"data"が格納されるはずの文字型配列を s_dataとします。 s_dataの型はcharで、 その要素数は、文字列"data"の文字数と終端文字分を合わせた 「え」にします。
+        dataチャンクサイズからチャンク名("data")分と dataチャンクサイズを 格納する分を差し引いたものが格納されるはずの変数を DataChunkSizeとします。 これを4バイトで格納するのでint型で宣言します。
+        波形データを格納するための領域を指すポインタ変数名を waveとします。 本課題では単位ビット数が16なので short型へのポインタ変数として宣言します。 
+    これでdataチャンクの入力に必要な変数の宣言が終りました。
+
+    場合によっては入力対象のWAVファイルにLISTチャンクが格納されていて これを入力しなければならないこともありますが、 本課題では無視します。
+
+    これで一通り、プログラミングに必要な変数の宣言が終りました。 その他に必要な変数は適宜、宣言してください。
+
+    入力ファイルをオープンした後に、 各データをファイルから入力していきます。
+        まず、ファイルから4文字を入力して s_riffに格納します。 このときfread関数の 第1引数はs_riff、 第2引数は1文字分の大きさsizeof(s_riff[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+            また、配列s_riffの「お」番目の要素を 終端文字に設定します。
+            そして、文字型配列s_riffに格納された文字列と 文字列"RIFF"が一致していなければ その旨のメッセージを画面表示してプログラムを終了します。 
+        次にファイルから4バイト入力して WholeSizeに格納します。 このときfread関数の 第1引数は&WholeSize、 第2引数はデータの大きさsizeof(WholeSize)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+        ここからWAVEチャンクを入力していきます。
+            ファイルから4文字を入力して s_waveに格納します。 このときfread関数の 第1引数はs_wave、 第2引数は1文字分の大きさsizeof(s_wave[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                また、配列s_waveの「か」番目の要素を 終端文字に設定します。
+                そして、文字型配列s_waveに格納された 文字列と 文字列"WAVE"が一致していなければ その旨のメッセージを画面表示して プログラムを終了します。 
+            ここからfmtチャンクを入力していきます。
+                次に、ファイルから4文字を入力して s_fmtに格納します。 このときfread関数の 第1引数はs_fmt、 第2引数は1文字分の大きさ sizeof(s_fmt[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    また、配列s_fmtの「き」番目の要素を 終端文字に設定します。
+                    そして、文字型配列s_fmtに 格納された文字列と 文字列"fmt "が一致していなければ その旨のメッセージを画面表示して プログラムを終了します。 
+                次に4バイト入力して FmtChunkSizeに格納します。 このときfread関数の 第1引数は&FmtChunkSize、 第2引数はデータの大きさ sizeof(FmtChunkSIze)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    本課題では、fmtチャンクの拡張部分がないと 仮定しているので、 fmtチャンクサイズは24バイトのはずです。 よって、変数FmtChunkSizeには、 24バイトから、文字列"fmt "の文字数分4 と変数FmtChunkSizeの大きさ 4バイト分を合わせた 8バイト分を差し引いた16が格納されているはずです。 そこで、 もし、FmtChunkSizeが16でなかったら、 その旨のメッセージを画面表示してプログラムを 終了します。 
+                次に2バイト入力してFmtIdに格納します。 このときfread関数の 第1引数は&FmtId、 第2引数はデータの大きさsizeof(FmtId)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    本課題ではリニアPCMを仮定しているので、 変数FmtIdには 1が格納されているはずです。 そこで、 もし、FmtIdが1でなかったら、 その旨のメッセージを画面表示して プログラムを終了します。 
+                次に2バイト入力してChannelに格納します。 このときfread関数の 第1引数は&Channel、 第2引数はデータの大きさsizeof(Channel)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    本課題では、モノラル音声のみを仮定しているので、 変数Channelには 1が格納されているはずです。 そこで、 もし、Channelが1でなかったら、 その旨のメッセージを画面表示して プログラムを終了します。 
+                次に4バイト入力して SamplingRateに格納します。 このときfread関数の 第1引数は&SamplingRate、 第2引数はデータの大きさ sizeof(SamplingRate)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                次に4バイト入力して DataVelocityに格納します。 このときfread関数の 第1引数は&DataVelocity、 第2引数はデータの大きさ sizeof(DataVelocity)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                次に2バイト入力して BlockSizeに格納します。 このときfread関数の 第1引数は&BlockSize、 第2引数はデータの大きさ sizeof(BlockSize)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                次に2バイト入力してBpsに格納します。 このときfread関数の 第1引数は&Bps、 第2引数はデータの大きさsizeof(Bps)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    本課題では単位ビット数を 16ビットと仮定しています。 そこで、 もし、Bpsが16でなかったら、 その旨のメッセージを画面表示して プログラムを終了します。
+                    また、データ速度、サンプリングレート、 単位ビット数、 チャネル数には、 データ速度＝ サンプリングレート×単位ビット数÷８チャネル数 の関係が成立していなければなりません。 そこで、 もし、変数DataVelocityが Samplingrate*Bps/8*Channelと 等しくない場合には その旨のメッセージを画面表示して プログラムを終了します。
+                    さらに、 ブロックサイズ、単位ビット数、チャネル数には、 ブロックサイズ＝単位ビット数÷８×チャネル数 の関係が成立していなければなりません。 そこで、変数BlockSizeが Bps/8*Channelと等しくない場合には その旨のメッセージを画面表示して プログラムを終了します。 
+            ここからdataチャンクを入力していきます。
+                まず、4文字入力して文字型配列 s_dataに格納します。 このときfread関数の 第1引数はs_data、 第2引数は1文字分の大きさ sizeof(s_data[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 書き込みバイト数を確認してください。
+                    また、配列s_dataの5番目の要素を 終端文字に設定します。
+                    そして、文字型配列s_dataに 格納された文字列と 文字列"data"が一致していなければ その旨のメッセージを画面表示して プログラムを終了します。 
+                次に4バイト入力して DataChunkSizeに格納します。 このときfread関数の 第1引数は&DataChunkSize、 第2引数はデータの大きさ sizeof(DataChunkSize)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    もし、波形データ以降に格納されているかも知れない LISTチャンクがないならば、 この時点でファイルサイズが判明し、 それは、 文字列"RIFF"の文字数と、 変数WholeSizeの大きさと、 文字列"WAVE"の文字数と、 文字列"fmt "の文字数と、 変数FmtChunkSizeの大きさと、 変数FmtChunkSizeに 格納されている値と、 文字列"data"の文字数と、 変数DataChunkSizeの大きさと、 変数DataChunkSizeに 格納されている値との 総和になります。 これらの総和から 文字列"RIFF"の文字数の分と 変数WholeSizeの大きさの分を 差し引いたものが 変数WholeSizeに格納されている値と 一致しなければなりません。 そこで、 変数WholeSizeに格納されている値が、 文字列"WAVE"の文字数と 文字列"fmt "の文字数と 変数FmtChunkSizeの大きさと 変数FmtChunkSizeに格納されている値と 文字列"data"の文字数と 変数DataChunkSizeの大きさと 変数DataChunkSizeに 格納されている値との 総和に等しくない場合には、 その旨のメッセージを画面表示して プログラムを終了します。
+                    DataChunkSizeは 波形データを格納するためのバイト数を 表すことになります。 波形データの1要素はshort型なので 波形データを格納していく領域は short型にして DataChunkSize/sizeof(short)個に なります。 ここで、波形データを格納していく領域を確保して、 その先頭アドレスをwaveに設定します。 
+                次に、 short型で DatachunkSize個分入力して waveの指す領域に格納します。 このときfread関数の 第1引数はwave、 第2引数はデータの大きさsizeof(wave[0])、 第3引数はデータの個数 DataChunkSize/sizeof(wave[0])、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。 
+
+        これでファイル入力が終了したのでファイルをクローズします。
+    ここで、波形データを加工します。 詳細はレポート課題05を参考にしてください。
+    ここからファイル出力を始めます。 詳細はレポート課題05を参考にしてください。 
+
+[解答]
+完成した文を以下に示す。
+===ここから完成文===
+    ⅰ. まず入力ファイルから各データを入力して 対応する変数に格納していきます。
+
+        1. 文字列"RIFF"が格納されるはずの文字型配列を s_riffとします。 s_riffの型はcharで、 その要素数は、文字列"RIFF"の文字数と 終端文字分を合わせた「5」にします。
+        2. ファイルサイズから8を差し引いた大きさが格納されるはずの変数を WholeSizeとします。 これを4バイトで格納するのでint型で宣言します。
+        3. 文字列"WAVE"が格納されるはずの文字型配列を s_waveとします。 s_waveの型はcharで、 その要素数は、文字列"WAVE"の文字数と終端文字分を合わせた 「5」にします。 
+
+    ここからfmtチャンクの入力に必要な変数を宣言していきます。
+        1. まず文字列"fmt "が格納されるはずの文字型配列を s_fmtとします。 s_fmtの型はcharで、 その要素数は、文字列"fmt "の文字数と終端文字分を合わせた 「5」にします。
+        2. 次にfmtチャンクサイズからチャンク名("fmt ")と チャンクサイズを格納する分を差し引いた大きさが 格納されるはずの変数を FmtChunkSizeとします。 これを4バイトで格納するのでint型で宣言します。
+        3. 次にフォーマットIDが格納されるはずの変数を FmtIdとします。 これを2バイトで格納するのでshort型で宣言します。
+        4. 次にチャネル数が格納されるはずの変数を Channelとします。 これを2バイトで格納するのでshort型で宣言します。
+        5. 次にサンプリングレートが格納されるはずの変数を SamplingRateとします。 これを4バイトで格納するのでint型で宣言します。
+        6. 次にデータ速度が格納されるはずの変数を DataVelocityとします。 これを4バイトで格納するのでint型で宣言します。
+        7. 次にブロックサイズが格納されるはずの変数を BlockSizeとします。 これを2バイトで格納するのでshort型で宣言します。
+        8. 次に単位ビット数が格納されるはずの変数を Bpsとします。 これを2バイトで格納するのでshort型で宣言します。
+        9. 場合によっては入力対象のWAVファイルに拡張部分が格納されていて これを入力しなければならないこともありますが、 本課題では無視します。 
+    これでfmtチャンクの入力に必要な変数の宣言が終りました。
+
+    場合によっては入力対象のWAVファイルにfactチャンクが格納されていて これを入力しなければならないこともありますが、 本課題では無視します。
+
+    ここからdataチャンクの入力に必要な変数の宣言を行います。
+        1. まず文字列"data"が格納されるはずの文字型配列を s_dataとします。 s_dataの型はcharで、 その要素数は、文字列"data"の文字数と終端文字分を合わせた 「5」にします。
+        2. dataチャンクサイズからチャンク名("data")分と dataチャンクサイズを 格納する分を差し引いたものが格納されるはずの変数を DataChunkSizeとします。 これを4バイトで格納するのでint型で宣言します。
+        3. 波形データを格納するための領域を指すポインタ変数名を waveとします。 本課題では単位ビット数が16なので short型へのポインタ変数として宣言します。 
+    これでdataチャンクの入力に必要な変数の宣言が終りました。
+
+    場合によっては入力対象のWAVファイルにLISTチャンクが格納されていて これを入力しなければならないこともありますが、 本課題では無視します。
+
+    これで一通り、プログラミングに必要な変数の宣言が終りました。 その他に必要な変数は適宜、宣言してください。
+
+    入力ファイルをオープンした後に、 各データをファイルから入力していきます。
+        1. まず、ファイルから4文字を入力して s_riffに格納します。 このときfread関数の 第1引数はs_riff、 第2引数は1文字分の大きさsizeof(s_riff[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+            ・また、配列s_riffの「4」番目の要素を 終端文字に設定します。
+            ・そして、文字型配列s_riffに格納された文字列と 文字列"RIFF"が一致していなければ その旨のメッセージを画面表示してプログラムを終了します。 
+        2. 次にファイルから4バイト入力して WholeSizeに格納します。 このときfread関数の 第1引数は&WholeSize、 第2引数はデータの大きさsizeof(WholeSize)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+        3. ここからWAVEチャンクを入力していきます。
+            1. ファイルから4文字を入力して s_waveに格納します。 このときfread関数の 第1引数はs_wave、 第2引数は1文字分の大きさsizeof(s_wave[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                ・また、配列s_waveの「4」番目の要素を 終端文字に設定します。
+                ・そして、文字型配列s_waveに格納された 文字列と 文字列"WAVE"が一致していなければ その旨のメッセージを画面表示して プログラムを終了します。 
+            2. ここからfmtチャンクを入力していきます。
+                1. 次に、ファイルから4文字を入力して s_fmtに格納します。 このときfread関数の 第1引数はs_fmt、 第2引数は1文字分の大きさ sizeof(s_fmt[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    ・また、配列s_fmtの「4」番目の要素を 終端文字に設定します。
+                    ・そして、文字型配列s_fmtに 格納された文字列と 文字列"fmt "が一致していなければ その旨のメッセージを画面表示して プログラムを終了します。 
+                2. 次に4バイト入力して FmtChunkSizeに格納します。 このときfread関数の 第1引数は&FmtChunkSize、 第2引数はデータの大きさ sizeof(FmtChunkSIze)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    ・本課題では、fmtチャンクの拡張部分がないと 仮定しているので、 fmtチャンクサイズは24バイトのはずです。 よって、変数FmtChunkSizeには、 24バイトから、文字列"fmt "の文字数分4 と変数FmtChunkSizeの大きさ 4バイト分を合わせた 8バイト分を差し引いた16が格納されているはずです。 そこで、 もし、FmtChunkSizeが16でなかったら、 その旨のメッセージを画面表示してプログラムを 終了します。 
+                3. 次に2バイト入力してFmtIdに格納します。 このときfread関数の 第1引数は&FmtId、 第2引数はデータの大きさsizeof(FmtId)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    ・本課題ではリニアPCMを仮定しているので、 変数FmtIdには 1が格納されているはずです。 そこで、 もし、FmtIdが1でなかったら、 その旨のメッセージを画面表示して プログラムを終了します。 
+                4. 次に2バイト入力してChannelに格納します。 このときfread関数の 第1引数は&Channel、 第2引数はデータの大きさsizeof(Channel)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    ・本課題では、モノラル音声のみを仮定しているので、 変数Channelには 1が格納されているはずです。 そこで、 もし、Channelが1でなかったら、 その旨のメッセージを画面表示して プログラムを終了します。 
+                5. 次に4バイト入力して SamplingRateに格納します。 このときfread関数の 第1引数は&SamplingRate、 第2引数はデータの大きさ sizeof(SamplingRate)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                6. 次に4バイト入力して DataVelocityに格納します。 このときfread関数の 第1引数は&DataVelocity、 第2引数はデータの大きさ sizeof(DataVelocity)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                7. 次に2バイト入力して BlockSizeに格納します。 このときfread関数の 第1引数は&BlockSize、 第2引数はデータの大きさ sizeof(BlockSize)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                8. 次に2バイト入力してBpsに格納します。 このときfread関数の 第1引数は&Bps、 第2引数はデータの大きさsizeof(Bps)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    ・本課題では単位ビット数を 16ビットと仮定しています。 そこで、 もし、Bpsが16でなかったら、 その旨のメッセージを画面表示して プログラムを終了します。
+                    ・また、データ速度、サンプリングレート、 単位ビット数、 チャネル数には、 データ速度＝ サンプリングレート×単位ビット数÷８チャネル数 の関係が成立していなければなりません。 そこで、 もし、変数DataVelocityが Samplingrate*Bps/8*Channelと 等しくない場合には その旨のメッセージを画面表示して プログラムを終了します。
+                    ・さらに、 ブロックサイズ、単位ビット数、チャネル数には、 ブロックサイズ＝単位ビット数÷８×チャネル数 の関係が成立していなければなりません。 そこで、変数BlockSizeが Bps/8*Channelと等しくない場合には その旨のメッセージを画面表示して プログラムを終了します。 
+            3. ここからdataチャンクを入力していきます。
+                1. まず、4文字入力して文字型配列 s_dataに格納します。 このときfread関数の 第1引数はs_data、 第2引数は1文字分の大きさ sizeof(s_data[0])、 第3引数は文字数4、 第4引数はfpです。 念のためfread関数の戻り値を用いて 書き込みバイト数を確認してください。
+                    ・また、配列s_dataの5番目の要素を 終端文字に設定します。
+                    ・そして、文字型配列s_dataに 格納された文字列と 文字列"data"が一致していなければ その旨のメッセージを画面表示して プログラムを終了します。 
+                2. 次に4バイト入力して DataChunkSizeに格納します。 このときfread関数の 第1引数は&DataChunkSize、 第2引数はデータの大きさ sizeof(DataChunkSize)、 第3引数はデータの個数1、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。
+                    ・もし、波形データ以降に格納されているかも知れない LISTチャンクがないならば、 この時点でファイルサイズが判明し、 それは、 文字列"RIFF"の文字数と、 変数WholeSizeの大きさと、 文字列"WAVE"の文字数と、 文字列"fmt "の文字数と、 変数FmtChunkSizeの大きさと、 変数FmtChunkSizeに 格納されている値と、 文字列"data"の文字数と、 変数DataChunkSizeの大きさと、 変数DataChunkSizeに 格納されている値との 総和になります。 これらの総和から 文字列"RIFF"の文字数の分と 変数WholeSizeの大きさの分を 差し引いたものが 変数WholeSizeに格納されている値と 一致しなければなりません。 そこで、 変数WholeSizeに格納されている値が、 文字列"WAVE"の文字数と 文字列"fmt "の文字数と 変数FmtChunkSizeの大きさと 変数FmtChunkSizeに格納されている値と 文字列"data"の文字数と 変数DataChunkSizeの大きさと 変数DataChunkSizeに 格納されている値との 総和に等しくない場合には、 その旨のメッセージを画面表示して プログラムを終了します。
+                    ・DataChunkSizeは 波形データを格納するためのバイト数を 表すことになります。 波形データの1要素はshort型なので 波形データを格納していく領域は short型にして DataChunkSize/sizeof(short)個に なります。 ここで、波形データを格納していく領域を確保して、 その先頭アドレスをwaveに設定します。 
+                3. 次に、 short型で DatachunkSize個分入力して waveの指す領域に格納します。 このときfread関数の 第1引数はwave、 第2引数はデータの大きさsizeof(wave[0])、 第3引数はデータの個数 DataChunkSize/sizeof(wave[0])、 第4引数はfpです。 念のためfread関数の戻り値を用いて 読み込みバイト数を確認してください。 
+
+        これでファイル入力が終了したのでファイルをクローズします。
+    ⅱ. ここで、波形データを加工します。 詳細はレポート課題05を参考にしてください。
+    ⅲ. ここからファイル出力を始めます。 詳細はレポート課題05を参考にしてください。 
+
+------------------------------
+AF24025 木口颯人

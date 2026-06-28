@@ -1,0 +1,593 @@
+情報処理1レポート(05)(11月10日出題)
+
+AF24025 木口颯人
+
+[05-1]
+bfile1_7.cを書き換えて、
+
+    文字列"RIFF"
+    適当な4バイト数値データ
+    文字列"WAVE" 
+
+の順にファイルreport05-1.datに出力するプログラムを作成してください。 試しにスクリーン左上にあるホームフォルダアイコン から辿って、 report05-1.datを確認するとどのようなアイコンが表示されているでしょうか。 また、 次のようにfileコマンドを用いてファイルの形式を確認してください。
+file report05-1.dat 
+
+[解答]
+次にソースプログラムbfile1_7_1.cを示す:
+
+===ここからbfile1_7_1.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+int main(void){
+  FILE *fp;
+  int chk;
+  const char *s1="RIFF";
+  int data_i=4;
+  const char *s2="WAVE";
+
+  fp=fopen("report05-1.dat", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fwrite(s1, sizeof(s1[0]), strlen(s1), fp);
+  if(chk<strlen(s1)){
+    printf("Write Error\n");
+  }
+  chk=fwrite(&data_i, sizeof(data_i), 1, fp);
+  if(chk<1){
+    printf("Write Error\n");
+  }
+  chk=fwrite(s2, sizeof(s2[0]), strlen(s2), fp);
+  if(chk<strlen(s2)){
+    printf("Write Error\n");
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでbfile1_7_1.c===
+
+report05-1.datのアイコンは、音符マークが表示されている。
+===ここからfileコマンドの実行結果===
+report05-1.dat: RIFF (little-endian) data, WAVE audio
+===ここまでfileコマンドの実行結果===
+
+[05-2]
+ WAVファイルフォーマットは次の通りです:
+
+    1. 文字列"RIFF"
+    2. この項目以降のサイズ(Byte)を4[Byte]で表す(全体のサイズ-8[Byte])
+    3. 「WAVEチャンク」
+        1. 文字列"WAVE"
+        2. 「fmtチャンク」
+            1. 文字列"fmt "(最後に空白がある)
+            2. この項目以降のこのチャンクデータのサイズを4[Byte]で表す
+            3. フォーマットID(2[Byte]):リニアPCMの場合は1
+            4. チャネル数(2[byte]):モノラルならば1，ステレオならば2
+            5. サンプリングレート(4[Byte])
+            6. データ速度(4[Byte]):サンプリングレート×単位ビット数÷8×チャネル数
+            7. ブロックサイズ(2[Byte]):単位ビット数÷8×チャネル数
+            8. 単位ビット数(2[Byte]):8もしくは16
+            9. 場合によって拡張部分の記述を要するがリニアPCMの場合には不要 
+        3. 「factチャンク」:無くても良い
+        4. 「dataチャンク」
+            1. 文字列"data"
+            2. この項目以降のこのチャンクデータのサイズを4[Byte]で表す
+            3. 波形データ:単位ビット数が8[Bit]の場合には0から255までの整数(1[Byte])で，16[Bit]の場合には-32768から32767までの整数(2[Byte])で時系列で表す．ただしチャネル数が2(ステレオ)の場合には同時刻でのデータを左右の順に並べていく． 
+        5. 「LISTチャンク」:無くても良い 
+
+ただし，各データはリトルエンディアン(バイト毎逆順)である．
+
+サンプリングレート8000[Hz]，16[Bit]符号付きデータ、モノラルで、 ピッチ1[kHz]、音量最大、2秒のWAVファイルを作成して下さい． 次の問題を解いてからの方が良いと思います。 次の雛型を使用してもかまいません． 作成したファイルの再生確認については，ホストマシンでもできますが，仮想マシン(ubuntu/lubuntu)上でsoxコマンドを用いる場合には次が参考になるかも知れません: 「仮想マシンでのWAVEフォーマットファイル音声出力確認」。 また、自分の出力したWAVファイルと上のsample.wavをそれぞれVScodeのバイナリモードで閲覧して比較してみてもいいかも知れません。
+wavep.c
+
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+#include<limits.h>
+#include<math.h>
+
+#define WAVEDATASIZE	16000
+
+int main(void){
+  FILE *fp;
+
+  /***文字列"RIFF"の設定***/
+  const char *s_riff=/***ここに何か書く***/
+
+    /***文字列"WAVE"の設定***/
+    const char *s_wave=/***ここに何か書く***/
+    /***ファイルサイズWholeSizeの宣言***/
+    int WholeSize;
+
+  /***文字列"fmt "の設定***/
+  const char *s_fmt="fmt ";
+  /***fmtチャンクサイズの宣言***/
+  /***ここに何か書く***/ FmtChunkSize;
+  /***↓フォーマットID:FmtIDを設定***/
+  short FmtId=/***ここに何か書く***/
+    /***↓チャネル数Channelを設定***/
+    short Channel=/***ここに何か書く***/
+    /***↓サンプリングレートSamplingRateを設定***/
+    int SamplingRate=/***ここに何か書く***/
+    /***↓データ速度DataVelocityを宣言***/
+    /***ここに何か書く***/ DataVelocity;
+  /***↓ブロックサイズBlockSizeを宣言***/
+  /***ここに何か書く***/ BlockSize;
+  /***↓サンプル単位ビット数を設定***/
+  short Bps=/***ここに何か書く***/
+
+    /***文字列"data"の設定***/
+    const char *s_data=/***ここに何か書く***/
+    /***↓dataチャンクサイズを宣言***/
+    /***ここに何か書く***/ DataChunkSize;
+  /***↓波形データ配列WaveDataを宣言***/
+  /***ここに何か書く***/ WaveData[WAVEDATASIZE];
+
+  int i, chk;
+
+  /***↓データ速度DataVelocityを設定***/
+  DataVelocity=/***ここに何か書く***/
+    /***↓ブロックサイズBlockSizeを設定***/
+    BlockSize=/***ここに何か書く***/
+    /***↓fmtチャンクサイズFmtchunkSizeを設定***/
+    FmtChunkSize=/***ここに何か書く***/;
+  /***↓dataチャンクサイズDataChunkSizeを設定***/
+  DataChunkSize=/***ここに何か書く***/;
+  /***↓ファイルサイズWholeSizeを設定***/
+  WholeSize=/***ここに何か書く***/
+
+    /***↓波形データWaveDataの設定***/
+    /***ここに何か書く***/
+
+    fp=/***ここに何か書く***/
+    if(/***ここに何か書く***/){
+      printf("Cannot open File\n");
+      exit(1);
+    }
+
+  /***↓"RIFF"のファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for s_riff\n");
+      exit(1);
+    }
+
+  /***↓WholeSizeのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for WholeSize\n");
+      exit(1);
+    }
+
+  /***↓"WAVE"のファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for s_wave\n");
+      exit(1);
+    }
+
+  /***ここからfmtチャンクのファイル出力***/
+	
+  /***↓"fmt "の書き込み***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for s_fmt\n");
+      exit(1);
+    }
+
+  /***↓fmtチャンクサイズFmtChunkSizeのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for FmtChunkSize\n");
+      exit(1);
+    }
+
+  /***↓フォーマットID:FmtIdのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for FmtId\n");
+      exit(1);
+    }
+
+  /***↓チャネル数Channelのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for Channel\n");
+      exit(1);
+    }
+
+  /***↓サンプリングレートSamplingRateのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for SamplingRate\n");
+      exit(1);
+    }
+
+  /***↓データ速度DataVelocityのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for DataVelocity\n");
+      exit(1);
+    }
+
+  /***↓ブロックサイズBlockSizeのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for BlockSize\n");
+      exit(1);
+    }
+
+  /***↓サンプル単位ビット数Bpsのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for Bps\n");
+      exit(1);
+    }
+
+  /***ここまでfmtチャンクのファイル出力***/
+  /***ここからdataチャンクのファイル出力***/
+	
+  /***↓"data"のファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く***/){
+      printf("Write Error for s_data\n");
+      exit(1);
+    }
+
+  /***↓dataチャンクサイズDataChunkSizeのファイル出力***/
+  chk=/***ここに何か書く***/
+    if(chk</***ここに何か書く){
+	       printf("Write Error for DataChunkSize\n");
+	       exit(1);
+	       }
+
+	       /***↓波形データWaveDataのファイル出力***/
+       chk=/***ここに何か書く***/
+       if(chk</***ここに何か書く***/){
+	 printf("Write Error for WaveData[%d]\n", i);
+	 exit(1);
+       }
+
+       /***ここまでdataチャンクのファイル出力***/
+	
+       fclose(fp);
+       return 0;
+       }
+
+[解答]
+次にソースプログラムwavep.cを示す:
+
+===ここからwavep.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+#include<limits.h>
+#include<math.h>
+
+#define WAVEDATASIZE	16000
+
+int main(void){
+  FILE *fp;
+
+  /***文字列"RIFF"の設定***/
+  const char *s_riff="RIFF";
+
+  /***文字列"WAVE"の設定***/
+  const char *s_wave="WAVE";
+  /***ファイルサイズWholeSizeの宣言***/
+  int WholeSize;
+
+  /***文字列"fmt "の設定***/
+  const char *s_fmt="fmt ";
+  /***fmtチャンクサイズの宣言***/
+  int FmtChunkSize;
+  /***↓フォーマットID:FmtIDを設定***/
+  short FmtId=1;
+  /***↓チャネル数Channelを設定***/
+  short Channel=1;
+  /***↓サンプリングレートSamplingRateを設定***/
+  int SamplingRate=8000;
+  /***↓データ速度DataVelocityを宣言***/
+  int DataVelocity;
+  /***↓ブロックサイズBlockSizeを宣言***/
+  short BlockSize;
+  /***↓サンプル単位ビット数を設定***/
+  short Bps=16;
+
+  /***文字列"data"の設定***/
+  const char *s_data="data";
+  /***↓dataチャンクサイズを宣言***/
+  int DataChunkSize;
+  /***↓波形データ配列WaveDataを宣言***/
+  short WaveData[WAVEDATASIZE];
+
+  int i, chk;
+
+  /***↓データ速度DataVelocityを設定***/
+  DataVelocity=SamplingRate*Bps/8*Channel;
+  /***↓ブロックサイズBlockSizeを設定***/
+  BlockSize=Bps/8*Channel;
+  /***↓fmtチャンクサイズFmtchunkSizeを設定***/
+  FmtChunkSize=sizeof(FmtId)+sizeof(Channel)+sizeof(SamplingRate)+sizeof(DataVelocity)+sizeof(BlockSize)+sizeof(Bps);
+  /***↓dataチャンクサイズDataChunkSizeを設定***/
+  DataChunkSize=WAVEDATASIZE*sizeof(WaveData[0]);
+  /***↓ファイルサイズWholeSizeを設定***/
+  WholeSize=strlen(s_wave)+strlen(s_fmt)+sizeof(FmtChunkSize)+FmtChunkSize+strlen(s_data)+sizeof(DataChunkSize)+DataChunkSize;
+
+    /***↓波形データWaveDataの設定***/
+    for(i=0; i<WAVEDATASIZE; i++){
+      WaveData[i]=(short)(32767.0*sin(2.0*M_PI*1000.0*(i/(double)SamplingRate)));
+    }
+
+    fp=fopen("wavep.wav", "wb");
+    if(fp==NULL){
+      printf("Cannot open File\n");
+      exit(1);
+    }
+
+  /***↓"RIFF"のファイル出力***/
+  chk=fwrite(s_riff, sizeof(s_riff[0]), strlen(s_riff), fp);
+    if(chk<strlen(s_riff)){
+      printf("Write Error for s_riff\n");
+      exit(1);
+    }
+
+  /***↓WholeSizeのファイル出力***/
+  chk=fwrite(&WholeSize, sizeof(WholeSize), 1, fp);
+    if(chk<1){
+      printf("Write Error for WholeSize\n");
+      exit(1);
+    }
+
+  /***↓"WAVE"のファイル出力***/
+  chk=fwrite(s_wave, sizeof(s_wave[0]), strlen(s_wave), fp);
+    if(chk<strlen(s_wave)){
+      printf("Write Error for s_wave\n");
+      exit(1);
+    }
+
+  /***ここからfmtチャンクのファイル出力***/
+	
+  /***↓"fmt "の書き込み***/
+  chk=fwrite(s_fmt, sizeof(s_fmt[0]), strlen(s_fmt), fp);
+    if(chk<strlen(s_fmt)){
+      printf("Write Error for s_fmt\n");
+      exit(1);
+    }
+
+  /***↓fmtチャンクサイズFmtChunkSizeのファイル出力***/
+  chk=fwrite(&FmtChunkSize, sizeof(FmtChunkSize), 1, fp);
+    if(chk<1){
+      printf("Write Error for FmtChunkSize\n");
+      exit(1);
+    }
+
+  /***↓フォーマットID:FmtIdのファイル出力***/
+  chk=fwrite(&FmtId, sizeof(FmtId), 1, fp);
+    if(chk<1){
+      printf("Write Error for FmtId\n");
+      exit(1);
+    }
+
+  /***↓チャネル数Channelのファイル出力***/
+  chk=fwrite(&Channel, sizeof(Channel), 1, fp);
+    if(chk<1){
+      printf("Write Error for Channel\n");
+      exit(1);
+    }
+
+  /***↓サンプリングレートSamplingRateのファイル出力***/
+  chk=fwrite(&SamplingRate, sizeof(SamplingRate), 1, fp);
+    if(chk<1){
+      printf("Write Error for SamplingRate\n");
+      exit(1);
+    }
+
+  /***↓データ速度DataVelocityのファイル出力***/
+  chk=fwrite(&DataVelocity, sizeof(DataVelocity), 1, fp);
+    if(chk<1){
+      printf("Write Error for DataVelocity\n");
+      exit(1);
+    }
+
+  /***↓ブロックサイズBlockSizeのファイル出力***/
+  chk=fwrite(&BlockSize, sizeof(BlockSize), 1, fp);
+    if(chk<1){
+      printf("Write Error for BlockSize\n");
+      exit(1);
+    }
+
+  /***↓サンプル単位ビット数Bpsのファイル出力***/
+  chk=fwrite(&Bps, sizeof(Bps), 1, fp);
+    if(chk<1){
+      printf("Write Error for Bps\n");
+      exit(1);
+    }
+
+  /***ここまでfmtチャンクのファイル出力***/
+  /***ここからdataチャンクのファイル出力***/
+	
+  /***↓"data"のファイル出力***/
+  chk=fwrite(s_data, sizeof(s_data[0]), strlen(s_data), fp);
+    if(chk<strlen(s_data)){
+      printf("Write Error for s_data\n");
+      exit(1);
+    }
+
+  /***↓dataチャンクサイズDataChunkSizeのファイル出力***/
+  chk=fwrite(&DataChunkSize, sizeof(DataChunkSize), 1, fp);
+    if(chk<1){
+	    printf("Write Error for DataChunkSize\n");
+	    exit(1);
+	  }
+
+	/***↓波形データWaveDataのファイル出力***/
+  chk=fwrite(WaveData, sizeof(WaveData[0]), WAVEDATASIZE, fp);
+    if(chk<WAVEDATASIZE){
+	    printf("Write Error for WaveData[%d]\n", i);
+	    exit(1);
+    }
+
+    /***ここまでdataチャンクのファイル出力***/
+	
+  fclose(fp);
+  return 0;
+}
+===ここまでwavep.c===
+
+===ここからwavep.cの実行結果===
+sox:      SoX v14.4.2
+sox INFO formats: detected file format type `wav'
+
+Input File     : 'wavep.wav'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+File Size      : 32.0k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:0.00% 00:00:00.00 [00:00:02.00] Out:0     [      |      ]        ClIn:100%  00:00:02.00 [00:00:00.00] Out:16.0k [!=====|=====!]        Clip:0    
+Done.
+===ここまでwavep.cの実行結果===
+2秒ほどピーという音がなった。
+
+[05-3]
+上に述べたWAVファイルフォーマット、雛型プログラムと対応させながら、 次の「あ」から「ぎゅ」に適切に埋めてください。
+    1. 文字列"RIFF"を格納する文字列をs_riffとして宣言して設定します。
+    2. ファイルサイズから8を差し引いた大きさを格納する変数をWholeSizeとします。 これを4バイトで格納するので「あ」型で宣言します。 これについては後で計算することにして宣言だけしておきます。
+    3. 文字列"WAVE"を格納する文字列をs_waveとして宣言して設定します。 
+
+    ここからfmtチャンクの作成に必要な変数を宣言していきます。
+    1. まず文字列"fmt "を格納する文字列をs_fmtとして宣言して設定します。
+    2. 次にfmtチャンクサイズからチャンク名("fmt ")とチャンクサイズを格納する分を差し引いた大きさを格納する変数をFmtChunkSizeとします。 これについては後で計算することにして宣言だけしておきます。 これを4バイトで格納するので「い」型で宣言します。
+    3. 次にフォーマットIDを格納する変数をFmtIdとします。 これを2バイトで格納するので「う」型で宣言します。 本課題ではリニアPCMに限定して「え」に設定しておきます。
+    4. 次にチャネル数を格納する変数をChannelとします。 これを2バイトで格納するので「お」型で宣言します。 本課題ではモノラルに限定して「か」に設定しておきます。
+    5. 次にサンプリングレートを格納する変数をSamplingRateとします。 これを4バイトで格納するので「き」型で宣言します。 本課題で指定されているサンプリングレート「く」[Hz]に設定しておきます。
+    6. 次にデータ速度を格納する変数をDataVelocityとします。 これを4バイトで格納するので「け」型で宣言します。 これは式「こ」で表され、 まだ単位ビット数を宣言設定していないので DataVelocityの宣言設定は後回しにします。
+    7. 次にブロックサイズを格納する変数をBlockSizeとします。 これを2バイトで格納するので「さ」型で宣言します。 これは式「し」で表され、 まだ単位ビット数を宣言設定していないので BlockSizeの宣言設定は後回しにします。
+    8. 次に単位ビット数を格納する変数をBpsとします。 これを2バイトで格納するので「す」型で宣言します。 本課題で指定されている「せ」に設定しておきます。
+    9. 拡張部分は本課題で扱うリニアPCMの場合には不要です。 
+    これでfmtチャンクに必要な変数の宣言が終りました。
+
+    factチャンクは無くても良いので本課題では扱いません。
+
+    ここからdataチャンクに必要な変数の宣言・設定を行います。
+    1. 文字列"data"を格納するための文字列をs_dataとします。
+    2. dataチャンクサイズからチャンク名("data")分とdataチャンクサイズを格納する分を差し引いたものを格納する変数をDataChunkSizeとします。 これを4バイトで格納するので「そ」型で宣言します。 これについては後で計算することにして宣言だけしておきます。
+    3. 波形データを格納するための配列名をWaveDataとします。 本課題では単位ビット数が「せ」なので「た」型で宣言します。 要素数は本課題の指定であるサンプリングレートと時間から「ち」とします。 
+    これでdataチャンクに必要な変数の宣言が終りました。
+
+    LISTチャンクは無くても良いので本課題では扱いません。
+
+    これで一通り、プログラミングに必要な変数の宣言が終りました。 その他に必要な変数は適宜、宣言してください。
+
+    ・まだ設定していないDataVelocityを設定します。 データ速度は式「こ」で表され、 変数SamplingRate, Bps, Channelを用いて 設定します。
+    ・まだ設定していないBlockSizeを設定します。 ブロックサイズは「し」で表され、 変数Bps, Channelを用いて 設定します。
+    ・まだ設定していないFmtChunkSizeを設定します。 すなわち、変数「つ」, 「て」, 「と」, 「な」, 「に」, 「ぬ」の大きさの和をsizeof演算子を用いて設定します。
+    ・まだ設定していないDataChunkSizeを設定します。 すなわち、配列WaveDataの要素数「ち」にその要素の大きさ「ね」を乗じた値を設定します。
+    ・まだ設定していないWholeSizeを設定します。 すなわち、 文字列"WAVE", "fmt "の文字数を「の」関数を用いて、 変数「は」の大きさをsizeofを用いて、 それ以降のfmtチャンクサイズは変数「ひ」に格納されている値を用いて、 文字列"data"の文字数を「の」関数を用いて、 変数「ふ」の大きさをsizeofを用いて、 それ以降のdataチャンクサイズは変数「へ」に格納されている値を用いて、 これらの和を設定します。 
+
+    波形データを作成します。 作成方法については前回のレポート課題を参考にしてください。
+
+    ファイルをオープンした後に、 各データをファイルに出力していきます。
+    1. まず、文字列"RIFF"を出力します。 このとき「ほ」関数の 第1引数は「ま」、 第2引数は1文字分の大きさ「み」、 第3引数は文字数「む」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+    2. 次にWholeSizeを出力します。 このとき「ほ」関数の 第1引数は「も」、 第2引数はデータの大きさ「や」、 第3引数はデータの個数「ゆ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+    3. ここからWAVEチャンクを出力していきます。
+        1. 次に、文字列"WAVE"を出力します。 このとき「ほ」関数の 第1引数は「よ」、 第2引数は1文字分の大きさ「ら」、 第3引数は文字数「り」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+        2. ここからfmtチャンクを出力していきます。
+            1. 次に、文字列"fmt "を出力します。 このとき「ほ」関数の 第1引数は「る」、 第2引数は1文字分の大きさ「れ」、 第3引数は文字数「ろ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            2. 次にFmtChunkSizeを出力します。 このとき「ほ」関数の 第1引数は「わ」、 第2引数はデータの大きさ「を」、 第3引数はデータの個数「ん」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            3. 次にFmtIdを出力します。 このとき「ほ」関数の 第1引数は「が」、 第2引数はデータの大きさ「ぎ」、 第3引数はデータの個数「ぐ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            4. 次にChannelを出力します。 このとき「ほ」関数の 第1引数は「げ」、 第2引数はデータの大きさ「ご」、 第3引数はデータの個数「ざ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            5. 次にSamplingRateを出力します。 このとき「ほ」関数の 第1引数は「じ」、 第2引数はデータの大きさ「ず」、 第3引数はデータの個数「ぜ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            6. 次にDataVelocityを出力します。 このとき「ほ」関数の 第1引数は「ぞ」、 第2引数はデータの大きさ「だ」、 第3引数はデータの個数「ぢ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            7. 次にBlockSizeを出力します。 このとき「ほ」関数の 第1引数は「づ」、 第2引数はデータの大きさ「で」、 第3引数はデータの個数「ど」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            8. 次にBpsを出力します。 このとき「ほ」関数の 第1引数は「ば」、 第2引数はデータの大きさ「び」、 第3引数はデータの個数「ぶ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。 
+        3. ここからdataチャンクを出力していきます。
+            1. 次に、文字列"data"を出力します。 このとき「ほ」関数の 第1引数は「べ」、 第2引数は1文字分の大きさ「ぼ」、 第3引数は文字数「ぱ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            2. 次にDataChunkSizeを出力します。 このとき「ほ」関数の 第1引数は「ぴ」、 第2引数はデータの大きさ「ぷ」、 第3引数はデータの個数「ぺ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            3. 最後に配列WaveDataの全要素を出力します。 このとき「ほ」関数の 第1引数は「ぽ」、 第2引数はデータの大きさ「ぎゃ」、 第3引数はデータの個数「ぎゅ」、 第4引数は「め」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。 
+
+    後はファイルをクローズして終了です。
+
+[解答]
+    1. 文字列"RIFF"を格納する文字列をs_riffとして宣言して設定します。
+    2. ファイルサイズから8を差し引いた大きさを格納する変数をWholeSizeとします。 これを4バイトで格納するので「int」型で宣言します。 これについては後で計算することにして宣言だけしておきます。
+    3. 文字列"WAVE"を格納する文字列をs_waveとして宣言して設定します。 
+
+    ここからfmtチャンクの作成に必要な変数を宣言していきます。
+    1. まず文字列"fmt "を格納する文字列をs_fmtとして宣言して設定します。
+    2. 次にfmtチャンクサイズからチャンク名("fmt ")とチャンクサイズを格納する分を差し引いた大きさを格納する変数をFmtChunkSizeとします。 これについては後で計算することにして宣言だけしておきます。 これを4バイトで格納するので「int」型で宣言します。
+    3. 次にフォーマットIDを格納する変数をFmtIdとします。 これを2バイトで格納するので「short」型で宣言します。 本課題ではリニアPCMに限定して「1」に設定しておきます。
+    4. 次にチャネル数を格納する変数をChannelとします。 これを2バイトで格納するので「short」型で宣言します。 本課題ではモノラルに限定して「1」に設定しておきます。
+    5. 次にサンプリングレートを格納する変数をSamplingRateとします。 これを4バイトで格納するので「int」型で宣言します。 本課題で指定されているサンプリングレート「8000」[Hz]に設定しておきます。
+    6. 次にデータ速度を格納する変数をDataVelocityとします。 これを4バイトで格納するので「int」型で宣言します。 これは式「SamplingRate*Bps/8*Channel」で表され、 まだ単位ビット数を宣言設定していないので DataVelocityの宣言設定は後回しにします。
+    7. 次にブロックサイズを格納する変数をBlockSizeとします。 これを2バイトで格納するので「short」型で宣言します。 これは式「Bps/8*Channel」で表され、 まだ単位ビット数を宣言設定していないので BlockSizeの宣言設定は後回しにします。
+    8. 次に単位ビット数を格納する変数をBpsとします。 これを2バイトで格納するので「short」型で宣言します。 本課題で指定されている「16」に設定しておきます。
+    9. 拡張部分は本課題で扱うリニアPCMの場合には不要です。 
+    これでfmtチャンクに必要な変数の宣言が終りました。
+
+    factチャンクは無くても良いので本課題では扱いません。
+
+    ここからdataチャンクに必要な変数の宣言・設定を行います。
+    1. 文字列"data"を格納するための文字列をs_dataとします。
+    2. dataチャンクサイズからチャンク名("data")分とdataチャンクサイズを格納する分を差し引いたものを格納する変数をDataChunkSizeとします。 これを4バイトで格納するので「int」型で宣言します。 これについては後で計算することにして宣言だけしておきます。
+    3. 波形データを格納するための配列名をWaveDataとします。 本課題では単位ビット数が「16」なので「short」型で宣言します。 要素数は本課題の指定であるサンプリングレートと時間から「WAVEDATASIZE」とします。 
+    これでdataチャンクに必要な変数の宣言が終りました。
+
+    LISTチャンクは無くても良いので本課題では扱いません。
+
+    これで一通り、プログラミングに必要な変数の宣言が終りました。 その他に必要な変数は適宜、宣言してください。
+
+    ・まだ設定していないDataVelocityを設定します。 データ速度は式「SamplingRate*Bps/8*Channel」で表され、 変数SamplingRate, Bps, Channelを用いて 設定します。
+    ・まだ設定していないBlockSizeを設定します。 ブロックサイズは「Bps/8*Channel」で表され、 変数Bps, Channelを用いて 設定します。
+    ・まだ設定していないFmtChunkSizeを設定します。 すなわち、変数「FmtId」, 「Channel」, 「SamplingRate」, 「DataVelocity」, 「BlockSize」, 「Bps」の大きさの和をsizeof演算子を用いて設定します。
+    ・まだ設定していないDataChunkSizeを設定します。 すなわち、配列WaveDataの要素数「WAVEDATASIZE」にその要素の大きさ「sizeof(WaveData[0])」を乗じた値を設定します。
+    ・まだ設定していないWholeSizeを設定します。 すなわち、 文字列"WAVE", "fmt "の文字数を「strlen」関数を用いて、 変数「FmtChunkSize」の大きさをsizeofを用いて、 それ以降のfmtチャンクサイズは変数「FmtChunkSize」に格納されている値を用いて、 文字列"data"の文字数を「strlen」関数を用いて、 変数「DataChunkSize」の大きさをsizeofを用いて、 それ以降のdataチャンクサイズは変数「DataChunkSize」に格納されている値を用いて、 これらの和を設定します。 
+
+    波形データを作成します。 作成方法については前回のレポート課題を参考にしてください。
+
+    ファイルをオープンした後に、 各データをファイルに出力していきます。
+    1. まず、文字列"RIFF"を出力します。 このとき「fwrite」関数の 第1引数は「s_riff」、 第2引数は1文字分の大きさ「sizeof(s_riff[0])」、 第3引数は文字数「strlen(s_riff)」、 第4引数は「fp」です。 念のため「ほ」関数の戻り値を用いて 書き込みバイト数を確認してください。
+    2. 次にWholeSizeを出力します。 このとき「fwrite」関数の 第1引数は「&WholeSize」、 第2引数はデータの大きさ「sizeof(WholeSize)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+    3. ここからWAVEチャンクを出力していきます。
+        1. 次に、文字列"WAVE"を出力します。 このとき「fwrite」関数の 第1引数は「s_wave」、 第2引数は1文字分の大きさ「sizeof(s_wave[0])」、 第3引数は文字数「strlen(s_wave)」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+        2. ここからfmtチャンクを出力していきます。
+            1. 次に、文字列"fmt "を出力します。 このとき「fwrite」関数の 第1引数は「s_fmt」、 第2引数は1文字分の大きさ「sizeof(s_fmt[0])」、 第3引数は文字数「strlen(s_fmt)」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            2. 次にFmtChunkSizeを出力します。 このとき「fwrite」関数の 第1引数は「&FmtChunkSize」、 第2引数はデータの大きさ「sizeof(FmtChunkSize)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            3. 次にFmtIdを出力します。 このとき「fwrite」関数の 第1引数は「&FmtId」、 第2引数はデータの大きさ「sizeof(FmtId)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            4. 次にChannelを出力します。 このとき「fwrite」関数の 第1引数は「&Channel」、 第2引数はデータの大きさ「sizeof(Channel)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            5. 次にSamplingRateを出力します。 このとき「fwrite」関数の 第1引数は「&SamplingRate」、 第2引数はデータの大きさ「sizeof(SamplingRate)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            6. 次にDataVelocityを出力します。 このとき「fwrite」関数の 第1引数は「&DataVelocity」、 第2引数はデータの大きさ「sizeof(DataVelocity)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            7. 次にBlockSizeを出力します。 このとき「fwrite」関数の 第1引数は「&BlockSize」、 第2引数はデータの大きさ「sizeof(BlockSize)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            8. 次にBpsを出力します。 このとき「fwrite」関数の 第1引数は「&Bps」、 第2引数はデータの大きさ「sizeof(Bps)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。 
+        3. ここからdataチャンクを出力していきます。
+            1. 次に、文字列"data"を出力します。 このとき「fwrite」関数の 第1引数は「s_data」、 第2引数は1文字分の大きさ「sizeof(s_data[0])」、 第3引数は文字数「strlen(s_data)」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            2. 次にDataChunkSizeを出力します。 このとき「fwrite」関数の 第1引数は「&DataChunkSize」、 第2引数はデータの大きさ「sizeof(DataChunkSize)」、 第3引数はデータの個数「1」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。
+            3. 最後に配列WaveDataの全要素を出力します。 このとき「fwrite」関数の 第1引数は「WaveData」、 第2引数はデータの大きさ「sizeof(WaveData[0])」、 第3引数はデータの個数「WAVEDATASIZE」、 第4引数は「fp」です。 念のため「fwrite」関数の戻り値を用いて 書き込みバイト数を確認してください。 
+
+    後はファイルをクローズして終了です。
+
+------------------------------
+AF24025 木口颯人

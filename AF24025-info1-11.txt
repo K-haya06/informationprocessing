@@ -1,0 +1,474 @@
+情報処理1レポート(11)(12月22日出題)
+
+AF24025 木口颯人
+
+[11-1]
+vector2に対して、 特に、3次元ベクトルyに 4次元ベクトルxをコピーできることを 確認して下さい。 (マストではありませんが、gdbで確認すると尚よし。) 
+
+[解答]
+以下にソースプログラムmain.cを示す。
+===ここからmain.c===
+#include<stdio.h>
+#include"vector.h"
+
+int main(void){
+  int i;
+  struct Vector x=make_Vector(4), y=make_Vector(3);
+  for(i=0;i<x.Size;i++){
+    x.Element[i]=(double)(i+1);
+  }
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+
+  printf("x="); print_Vector(&x); printf("\n");
+  printf("y="); print_Vector(&y); printf("\n");
+
+  copy_Vector(&y, &x);
+
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+
+  printf("x="); print_Vector(&x); printf("\n");
+  printf("y="); print_Vector(&y); printf("\n");
+
+  free_Vector(&x);
+  free_Vector(&y);
+
+  return 0;
+}
+===ここまでmain.c===
+次元を指定するmake_Vectorの値を変更した。
+以下に実行結果を示す
+===ここから実行結果===
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, )
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+===ここまで実行結果===
+この結果から、3次元ベクトルyに 4次元ベクトルxをコピーできた。
+
+[11-2]
+vector2を改訂して、 自己代入(x=x;) できるように (すなわち、関数copy_vectorを使って copy_vector(&x, &x)と書いても正しく動作できるように) してください。
+
+[解答]
+以下にソースプログラムmain.cとvector.cを示す。
+===ここからmain.c===
+#include<stdio.h>
+#include"vector.h"
+
+int main(void){
+  int i;
+  struct Vector x=make_Vector(5), y=make_Vector(3);
+  for(i=0;i<x.Size;i++){
+    x.Element[i]=(double)(i+1);
+  }
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+
+  printf("x="); print_Vector(&x); printf("\n");
+  printf("y="); print_Vector(&y); printf("\n");
+
+  copy_Vector(&x, &x);
+
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+
+  printf("x="); print_Vector(&x); printf("\n");
+  printf("y="); print_Vector(&y); printf("\n");
+
+  free_Vector(&x);
+  free_Vector(&y);
+
+  return 0;
+}
+===ここまでmain.c===
+
+===ここからvector.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include"vector.h"
+
+
+struct Vector make_Vector(int size){
+  struct Vector result;
+  result.Size=size;
+  if(result.Size==0){
+    result.Element=NULL;
+  }
+  else{
+    result.Element=malloc(size*sizeof(double));
+    if(result.Element == NULL){
+      printf("Vector:Out of Memory!\n");
+      exit(1);
+    }
+  }
+  return result;
+}
+
+void print_Vector(struct Vector *arg){
+  int i;
+  printf("(");
+  for(i=0;i<arg->Size;i++){
+    printf("%.3e, ", arg->Element[i]);
+  }
+  printf(")");
+  return;
+}
+
+void free_Vector(struct Vector *arg){
+  free(arg->Element);
+  return;
+}
+
+void copy_Vector(struct Vector *result, struct Vector *arg){
+  int i;
+  if(result==arg){
+    return;
+  }
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Vector:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+===ここまでvector.c===
+copy_Vectorの引数が同じ場合、プログラムを終了するように変更した。
+
+以下に実行結果を示す。
+===ここから実行結果===
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, )
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, )
+===ここまで実行結果===
+
+[11-3]
+巾多項式の構造体を宣言し、 構築関数、画面表示関数、解放関数、コピー関数(自己代入対応済)を 定義して使ってください。 ただし、int型メンバは次数でなく項数を表すようにしてください。 構造体名の例はstruct Polynomialです。 なお、画面表示関数の表示例は(1.2)t^0+(-3.4)t^1+(5.6)t^2+です。 また、3項の多項式を保持しているyに 4項の多項式を保持しているxをコピーできることを 確認して下さい。 
+
+[解答]
+以下にソースプログラムmain_polynomial.cとpolynomial.cとpolynomial.hを示す。
+===ここからmain_polynomial.c===
+#include<stdio.h>
+#include"polynomial.h"
+
+int main(void){
+    int i;
+    struct Polynomial x=make_Polynomial(4), y=make_Polynomial(3);
+    for(i=0;i<x.Size;i++){
+        x.Element[i]=(double)(i+1);
+    }
+    for(i=0;i<y.Size;i++){
+        y.Element[i]=(double)(i+2);
+    }
+
+    printf("x="); print_Polynomial(&x); printf("\n");
+    printf("y="); print_Polynomial(&y); printf("\n");
+
+    copy_Polynomial(&y, &x);
+
+    printf("x="); print_Polynomial(&x); printf("\n");
+    printf("y="); print_Polynomial(&y); printf("\n");
+
+    free_Polynomial(&x);
+    free_Polynomial(&y);
+
+    return 0;
+}
+===ここまでmain_polynomial.c===
+
+===ここからpolynomial.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include"polynomial.h"
+
+struct Polynomial make_Polynomial(int size){
+    struct Polynomial result;
+    result.Size=size;
+    if(result.Size==0){
+        result.Element=NULL;
+    }
+    else{
+        result.Element=malloc(size*sizeof(double));
+        if(result.Element == NULL){
+            printf("Polynomial:Out of Memory!\n");
+            exit(1);
+    }
+  }
+  return result;
+}
+
+void print_Polynomial(struct Polynomial *arg){
+    int i;
+    for(i=0;i<arg->Size;i++){
+        printf("(%.1f)t^%d+", arg->Element[i], i);
+    }
+    return;
+}
+
+void free_Polynomial(struct Polynomial *arg){
+    free(arg->Element);
+    return;
+}
+
+void copy_Polynomial(struct Polynomial *result, struct Polynomial *arg){
+  int i;
+  if(result==arg){
+    return;
+  }
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Polynomial:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+===ここまでpolynomial.c===
+
+===ここからpolynomial.h===
+#include<stdio.h>
+
+#ifndef __POLYNOMIAL__
+#define __POLYNOMIAL__
+
+struct Polynomial{
+    int Size;
+    double* Element;
+};
+
+struct Polynomial make_Polynomial(int size);
+void print_Polynomial(struct Polynomial *arg);
+void free_Polynomial(struct Polynomial *arg);
+void copy_Polynomial(struct Polynomial *result, struct Polynomial *arg);
+
+#endif
+===ここまでpolynomial.h===
+
+以下に実行結果を示す。
+===ここから実行結果===
+x=(1.0)t^0+(2.0)t^1+(3.0)t^2+(4.0)t^3+
+y=(2.0)t^0+(3.0)t^1+(4.0)t^2+
+x=(1.0)t^0+(2.0)t^1+(3.0)t^2+(4.0)t^3+
+y=(1.0)t^0+(2.0)t^1+(3.0)t^2+(4.0)t^3+
+===ここまで実行結果===
+
+[11-4]
+行列の構造体について，次のヘッダファイルとmainファイルを参考にして， 構築関数、画面表示関数、解放関数、コピー関数(自己代入対応済)， および要素を設定する関数を定義してください。 ただし，データメンバElement内の並びは行優先とします． ここで行優先とは，たとえば行列
+A=((1,2,3),
+   (4,5,6))
+ 
+の各要素をElementの各要素に
+A.Element[0]=1;
+A.Element[1]=2;
+A.Element[2]=3;
+A.Element[3]=4;
+A.Element[4]=5;
+A.Element[5]=6;
+のように格納することをいいます．
+matrix.h
+#include<stdio.h>
+
+#ifndef __MATRIX__
+#define __MATRIX__
+
+struct Matrix{
+  int Rows, Cols;
+  double* Element;
+};
+
+struct Matrix make_Matrix(int rows, int cols);
+void free_Matrix(struct Matrix *p);
+void print_Matrix(struct Matrix *p);
+void set_Matrix(struct Matrix *p, int row, int col, double value);
+void copy_Matrix(struct Matrix *result, struct Matrix *arg);
+
+#endif
+main_matrix.c
+#include<stdio.h>
+#include"matrix.h"
+
+int main(void){
+  int row, col;
+  struct Matrix x=make_Matrix(4,3), y=make_Matrix(3,4);
+  for(row=0;row<x.Rows;row++){
+    for(col=0;col<x.Cols;col++){
+      set_Matrix(&x, row, col, (double)(row+col+1));
+    }
+  }
+  for(row=0;row<y.Rows;row++){
+    for(col=0;col<y.Cols;col++){
+      set_Matrix(&y, row, col, (double)(row+col+2));
+    }
+  }
+  printf("Before Copy\n");
+  printf("x=\n"); print_Matrix(&x); printf("\n");
+  printf("y=\n"); print_Matrix(&y); printf("\n");
+  copy_Matrix(&y, &x);
+  printf("After Copy\n");
+  printf("x=\n"); print_Matrix(&x); printf("\n");
+  printf("y=\n"); print_Matrix(&y); printf("\n");
+
+  copy_Matrix(&x, &x);
+  printf("After Self-Copy\n");
+  printf("x=\n"); print_Matrix(&x); printf("\n");
+  /***
+  ***/
+  free_Matrix(&x);
+  free_Matrix(&y);
+
+  return 0;
+}
+また，実行結果は次の通りです．
+Before Copy
+x=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+y=
+((2.000e+00,3.000e+00,4.000e+00,5.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,6.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,7.000e+00,))
+After Copy
+x=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+y=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+After Self-Copy
+x=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+
+[解答]
+以下にソースプログラムmatrix.cを示す。
+===ここからmatrix.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include"matrix.h"
+
+struct Matrix make_Matrix(int rows, int cols){
+    struct Matrix result;
+    result.Rows=rows;
+    result.Cols=cols;
+    if(result.Rows==0 || result.Cols==0){
+        result.Element=NULL;
+    }
+    else{
+        result.Element=malloc(rows*cols*sizeof(double));
+        if(result.Element == NULL){
+            printf("Matrix:Out of Memory!\n");
+            exit(1);
+        }
+    }
+    return result;
+}
+
+void print_Matrix(struct Matrix *p){
+    int i,j;
+    printf("(");
+    for(i=0;i<p->Rows;i++){
+        printf("(");
+        for(j=0;j<p->Cols;j++){
+            int index = i * p->Cols + j;
+            printf("%.3e,", p->Element[index]);
+        }
+        printf(")");
+        if(i<p->Rows-1){
+            printf("\n");
+        }
+    }
+    printf(")");
+    return;
+}
+
+void free_Matrix(struct Matrix *p){
+    free(p->Element);
+    return;
+}
+
+void set_Matrix(struct Matrix *p, int row, int col, double value){
+    p->Element[row*p->Cols+col]=value;
+    return;
+}
+
+void copy_Matrix(struct Matrix *result, struct Matrix *arg){
+    int i;
+    if(result==arg){
+        return;
+    }
+    result->Rows=arg->Rows;
+    result->Cols=arg->Cols;
+    if(result->Element!=NULL){
+        free(result->Element);
+    }
+    result->Element=malloc(result->Rows*result->Cols*sizeof(double));
+    if(result->Element==NULL){
+        printf("copy_Matrix:Out of Memory\n");
+        exit(1);
+    }
+    for(i=0;i<result->Rows*result->Cols;i++){
+        result->Element[i]=arg->Element[i];
+    }
+    return;
+}
+===ここまでmatrix.c===
+
+次に、実行結果を示す。
+===ここから実行結果===
+Before Copy
+x=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+y=
+((2.000e+00,3.000e+00,4.000e+00,5.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,6.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,7.000e+00,))
+After Copy
+x=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+y=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+After Self-Copy
+x=
+((1.000e+00,2.000e+00,3.000e+00,)
+(2.000e+00,3.000e+00,4.000e+00,)
+(3.000e+00,4.000e+00,5.000e+00,)
+(4.000e+00,5.000e+00,6.000e+00,))
+===ここまで実行結果===
+
+------------------------------
+AF24025 木口颯人

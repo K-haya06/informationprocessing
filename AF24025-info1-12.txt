@@ -1,0 +1,1105 @@
+情報処理1レポート(12)(1月19日出題)
+
+AF24025 木口颯人
+
+[12-1]
+レポート課題11問2を出発点にして， 次のヘッダファイル，mainファイル， Vector構造体定義ファイルの雛形，および実行結果に基づいて， 加算代入する関数 を定義して使ってみて下さい．
+vector.h
+#ifndef __VECTOR__
+#define __VECTOR__
+
+struct Vector{
+  int Size;
+  double* Element;
+};
+
+enum Bool{
+	  True,
+	  False
+};
+
+struct Vector make_Vector(int size);
+void copy_Vector(struct Vector *result, struct Vector *const arg);
+void free_Vector(struct Vector *arg);
+void print_Vector(struct Vector *arg);
+void plusEqual_Vector(struct Vector *lhs, struct Vector *const rhs);
+void minusEqual_Vector(struct Vector *lhs, struct Vector *const rhs);
+void add_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs);
+void sub_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs);
+double innerProduct(struct Vector *const lhs,
+		    struct Vector *const rhs);
+void scale_Vector(struct Vector *result,
+		  const double factor,
+		  struct Vector *const arg);
+enum Bool isEqual(struct Vector *const lhs,
+	    struct Vector *const rhs);
+enum Bool isNotEqual(struct Vector *const lhs,
+	       struct Vector *const rhs);
+#endif
+
+main_vector.c
+#include <stdio.h>
+#include"vector.h"
+
+int main(void){
+  int i;
+  struct Vector x=make_Vector(5), y=make_Vector(5), z=make_Vector(0);
+  for(i=0;i<x.Size;i++){
+    x.Element[i]=(double)(i+1);
+  }
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+  printf("x="); print_Vector(&x); printf("\n");
+  printf("y="); print_Vector(&y); printf("\n");
+  printf("x+=y="); plusEqual_Vector(&x, &y); print_Vector(&x); printf("\n");
+  /***
+  printf("x-=y="); minusEqual_Vector(&x, &y); print_Vector(&x); printf("\n");
+  printf("x+y="); add_Vector(&z,&x,&y); print_Vector(&z); printf("\n");
+  printf("y+x="); add_Vector(&z,&y,&x); print_Vector(&z); printf("\n");
+  printf("x-y="); sub_Vector(&z,&x,&y); print_Vector(&z); printf("\n");
+  printf("y-x="); sub_Vector(&z,&y,&x); print_Vector(&z); printf("\n");
+  printf("<x,y>=%f\n", innerProduct(&x, &y));
+  printf("2.0*x="); scale_Vector(&z, 2.0, &x); print_Vector(&z); printf("\n");
+  if(isEqual(&x, &y)==True){
+    printf("x==y\n");
+  }
+  else{
+    printf("x!=y\n");
+  }
+  if(isEqual(&x,&x)==True){
+    printf("x==x\n");
+  }
+  else{
+    printf("x!=x\n");
+  }
+  if(isNotEqual(&x, &y)==True){
+    printf("x!=y\n");
+  }
+  else{
+    printf("x==y\n");
+  }
+  ***/
+  free_Vector(&x);
+  free_Vector(&y);
+  free_Vector(&z);
+  return 0;
+}
+
+vectorp.c
+#include<stdio.h>
+#include<stdlib.h>
+#include"vector.h"
+
+struct Vector make_Vector(int size){
+  struct Vector result;
+  result.Size=size;
+  if(size==0){
+    result.Element=NULL;
+  }
+  else{
+    result.Element=malloc(size*sizeof(double));
+    if(result.Element == NULL){
+      printf("Vector:Out of Memory!\n");
+      exit(1);
+    }
+  }
+  return result;
+}
+
+void copy_Vector(struct Vector *result, struct Vector *const arg){
+ int i;
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Vector:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+
+void free_Vector(struct Vector *arg){
+  free(arg->Element);
+  return;
+}
+
+void print_Vector(struct Vector *arg){
+    int i;
+  printf("(");
+  for(i=0;i<arg->Size;i++){
+    printf("%.3e, ", arg->Element[i]);
+  }
+  printf(")");
+  return;
+}
+
+void plusEqual_Vector(struct Vector *lhs, struct Vector *rhs){
+  if(lhs->Size!=rhs->Size){
+    printf("plusEqual_Vector(struct Vector, struct Vector): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return;
+}
+
+void minusEqual_Vector(struct Vector *lhs, struct Vector *rhs){
+  if(lhs->Size!=rhs->Size){
+    printf("minusEqual_Vector(struct Vector, struct Vector): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return;
+}
+
+void add_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs){
+  if(result==lhs||result==rhs){
+    printf("add_Vector(struct Vector *, struct Vector *const, struct Vector *const ): invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, lhs);
+  plusEqual_Vector(result, rhs);
+  return;
+}
+
+void sub_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs){
+    if(result==lhs||result==rhs){
+    printf("sub_Vector(struct Vector *, struct Vector *const, struct Vector *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, lhs);
+  minusEqual_Vector(result, rhs);
+  return;
+}
+
+double innerProduct(struct Vector *const lhs,
+		    struct Vector *const rhs){
+  int i;
+  double result=0.0;
+  if(lhs->Size!=rhs->Size){
+    printf("innerProduct(struct Vector *const , struct Vector *const): invalid argument\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return result;
+}
+
+void scale_Vector(struct Vector *result,
+		  const double factor,
+		  struct Vector *const arg){
+  int i;
+  if(result==arg){
+    printf("scale_Vector(struct Vector *, const double, struct Vedctor *const); invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, arg);
+  /***ここに何か書く***/
+  return;
+}
+
+enum Bool isEqual(struct Vector *const lhs,
+	    struct Vector *const rhs){
+  /***ここに何か書く***/  
+}
+
+enum Bool isNotEqual(struct Vector *const lhs,
+	       struct Vector *const rhs){
+  /***ここに何か書く***/  
+}
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, 6.000e+00, )
+x+=y=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+
+[解答]
+以下にソースプログラムvectorp.cを示す。
+===ここからvectorp.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include"vector.h"
+
+struct Vector make_Vector(int size){
+  struct Vector result;
+  result.Size=size;
+  if(size==0){
+    result.Element=NULL;
+  }
+  else{
+    result.Element=malloc(size*sizeof(double));
+    if(result.Element == NULL){
+      printf("Vector:Out of Memory!\n");
+      exit(1);
+    }
+  }
+  return result;
+}
+
+void copy_Vector(struct Vector *result, struct Vector *const arg){
+ int i;
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Vector:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+
+void free_Vector(struct Vector *arg){
+  free(arg->Element);
+  return;
+}
+
+void print_Vector(struct Vector *arg){
+    int i;
+  printf("(");
+  for(i=0;i<arg->Size;i++){
+    printf("%.3e, ", arg->Element[i]);
+  }
+  printf(")");
+  return;
+}
+
+void plusEqual_Vector(struct Vector *lhs, struct Vector *rhs){
+  if(lhs->Size!=rhs->Size){
+    printf("plusEqual_Vector(struct Vector, struct Vector): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  int i;
+  for (i=0;i<lhs->Size;i++){
+    lhs->Element[i]+=rhs->Element[i];
+  }
+  return;
+}
+
+void minusEqual_Vector(struct Vector *lhs, struct Vector *rhs){
+  if(lhs->Size!=rhs->Size){
+    printf("minusEqual_Vector(struct Vector, struct Vector): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return;
+}
+
+void add_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs){
+  if(result==lhs||result==rhs){
+    printf("add_Vector(struct Vector *, struct Vector *const, struct Vector *const ): invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, lhs);
+  plusEqual_Vector(result, rhs);
+  return;
+}
+
+void sub_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs){
+    if(result==lhs||result==rhs){
+    printf("sub_Vector(struct Vector *, struct Vector *const, struct Vector *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, lhs);
+  minusEqual_Vector(result, rhs);
+  return;
+}
+
+double innerProduct(struct Vector *const lhs,
+		    struct Vector *const rhs){
+  int i;
+  double result=0.0;
+  if(lhs->Size!=rhs->Size){
+    printf("innerProduct(struct Vector *const , struct Vector *const): invalid argument\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return result;
+}
+
+void scale_Vector(struct Vector *result,
+		  const double factor,
+		  struct Vector *const arg){
+  int i;
+  if(result==arg){
+    printf("scale_Vector(struct Vector *, const double, struct Vedctor *const); invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, arg);
+  /***ここに何か書く***/
+  return;
+}
+
+enum Bool isEqual(struct Vector *const lhs,
+	    struct Vector *const rhs){
+  /***ここに何か書く***/  
+}
+
+enum Bool isNotEqual(struct Vector *const lhs,
+	       struct Vector *const rhs){
+  /***ここに何か書く***/  
+}
+===ここまでvectrop.c===
+以下に実行結果を示す。
+===ここから実行結果===
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, 6.000e+00, )
+x+=y=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+===ここまで実行結果===
+
+[12-2]
+レポート課題12問1を出発点にして， 次のmainファイルおよび実行結果に基づいて， 減算代入する関数， 内積演算する関数， 定数倍する関数， 2つのベクトルが同じかどうかを判定するする関数， 2つのベクトルが異なるかどうかを判定するする関数 を定義して使ってみて下さい．
+main_vector2.c
+#include <stdio.h>
+#include"vector.h"
+
+int main(void){
+  int i;
+  struct Vector x=make_Vector(5), y=make_Vector(5), z=make_Vector(0);
+  for(i=0;i<x.Size;i++){
+    x.Element[i]=(double)(i+1);
+  }
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+  printf("x="); print_Vector(&x); printf("\n");
+  printf("y="); print_Vector(&y); printf("\n");
+  printf("x+=y="); plusEqual_Vector(&x, &y); print_Vector(&x); printf("\n");
+  printf("x-=y="); minusEqual_Vector(&x, &y); print_Vector(&x); printf("\n");
+  printf("x+y="); add_Vector(&z,&x,&y); print_Vector(&z); printf("\n");
+  printf("y+x="); add_Vector(&z,&y,&x); print_Vector(&z); printf("\n");
+  printf("x-y="); sub_Vector(&z,&x,&y); print_Vector(&z); printf("\n");
+  printf("y-x="); sub_Vector(&z,&y,&x); print_Vector(&z); printf("\n");
+  printf("<x,y>=%f\n", innerProduct(&x, &y));
+  printf("2.0*x="); scale_Vector(&z, 2.0, &x); print_Vector(&z); printf("\n");
+  if(isEqual(&x, &y)==True){
+    printf("x==y\n");
+  }
+  else{
+    printf("x!=y\n");
+  }
+  if(isEqual(&x,&x)==True){
+    printf("x==x\n");
+  }
+  else{
+    printf("x!=x\n");
+  }
+  if(isNotEqual(&x, &y)==True){
+    printf("x!=y\n");
+  }
+  else{
+    printf("x==y\n");
+  }
+  free_Vector(&x);
+  free_Vector(&y);
+  free_Vector(&z);
+  return 0;
+}
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, 6.000e+00, )
+x+=y=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+x-=y=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+x+y=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+y+x=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+x-y=(-1.000e+00, -1.000e+00, -1.000e+00, -1.000e+00, -1.000e+00, )
+y-x=(1.000e+00, 1.000e+00, 1.000e+00, 1.000e+00, 1.000e+00, )
+<x,y>=70.000000
+2.0*x=(2.000e+00, 4.000e+00, 6.000e+00, 8.000e+00, 1.000e+01, )
+x!=y
+x==x
+x!=y
+
+[解答]
+以下にソースプログラムvector2.cを示す。
+===ここからvectorp2.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include"vector.h"
+
+struct Vector make_Vector(int size){
+  struct Vector result;
+  result.Size=size;
+  if(size==0){
+    result.Element=NULL;
+  }
+  else{
+    result.Element=malloc(size*sizeof(double));
+    if(result.Element == NULL){
+      printf("Vector:Out of Memory!\n");
+      exit(1);
+    }
+  }
+  return result;
+}
+
+void copy_Vector(struct Vector *result, struct Vector *const arg){
+ int i;
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Vector:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+
+void free_Vector(struct Vector *arg){
+  free(arg->Element);
+  return;
+}
+
+void print_Vector(struct Vector *arg){
+    int i;
+  printf("(");
+  for(i=0;i<arg->Size;i++){
+    printf("%.3e, ", arg->Element[i]);
+  }
+  printf(")");
+  return;
+}
+
+void plusEqual_Vector(struct Vector *lhs, struct Vector *rhs){
+  if(lhs->Size!=rhs->Size){
+    printf("plusEqual_Vector(struct Vector, struct Vector): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  int i;
+  for(i=0;i<lhs->Size;i++){
+    lhs->Element[i]+=rhs->Element[i];
+  }
+  return;
+}
+
+void minusEqual_Vector(struct Vector *lhs, struct Vector *rhs){
+  if(lhs->Size!=rhs->Size){
+    printf("minusEqual_Vector(struct Vector, struct Vector): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  int i;
+  for(i=0;i<lhs->Size;i++){
+    lhs->Element[i]-=rhs->Element[i];
+  }
+  return;
+}
+
+void add_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs){
+  if(result==lhs||result==rhs){
+    printf("add_Vector(struct Vector *, struct Vector *const, struct Vector *const ): invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, lhs);
+  plusEqual_Vector(result, rhs);
+  return;
+}
+
+void sub_Vector(struct Vector *result,
+		struct Vector *const lhs,
+		struct Vector *const rhs){
+    if(result==lhs||result==rhs){
+    printf("sub_Vector(struct Vector *, struct Vector *const, struct Vector *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, lhs);
+  minusEqual_Vector(result, rhs);
+  return;
+}
+
+double innerProduct(struct Vector *const lhs,
+		    struct Vector *const rhs){
+  int i;
+  double result=0.0;
+  if(lhs->Size!=rhs->Size){
+    printf("innerProduct(struct Vector *const , struct Vector *const): invalid argument\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  for(i=0;i<lhs->Size;i++){
+    result+=(lhs->Element[i]*rhs->Element[i]);
+  }
+  return result;
+}
+
+void scale_Vector(struct Vector *result,
+		  const double factor,
+		  struct Vector *const arg){
+  int i;
+  if(result==arg){
+    printf("scale_Vector(struct Vector *, const double, struct Vedctor *const); invalid argument\n");
+    exit(1);
+  }
+  copy_Vector(result, arg);
+  /***ここに何か書く***/
+  for(i=0;i<result->Element[i];i++){
+    result->Element[i]*=factor;
+  }
+  return;
+}
+
+enum Bool isEqual(struct Vector *const lhs,
+	    struct Vector *const rhs){
+  /***ここに何か書く***/
+  int i;
+  if(lhs->Size!=rhs->Size){
+    return False;
+  }
+  for(i=0;i<lhs->Size;i++){
+    if(lhs->Element[i]!=rhs->Element[i]){
+      return False;
+    }
+  }
+  return True;
+}
+
+enum Bool isNotEqual(struct Vector *const lhs,
+	       struct Vector *const rhs){
+  /***ここに何か書く***/
+  int i;
+  if(lhs->Size!=rhs->Size){
+    return True;
+  }
+  for(i=0;i<lhs->Size;i++){
+    if(lhs->Element[i]!=rhs->Element[i]){
+      return True;
+    }
+  }
+  return False;
+}
+===ここまでvectorp2.c===
+以下に実行結果を示す。
+===ここから実行結果===
+x=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+y=(2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, 6.000e+00, )
+x+=y=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+x-=y=(1.000e+00, 2.000e+00, 3.000e+00, 4.000e+00, 5.000e+00, )
+x+y=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+y+x=(3.000e+00, 5.000e+00, 7.000e+00, 9.000e+00, 1.100e+01, )
+x-y=(-1.000e+00, -1.000e+00, -1.000e+00, -1.000e+00, -1.000e+00, )
+y-x=(1.000e+00, 1.000e+00, 1.000e+00, 1.000e+00, 1.000e+00, )
+<x,y>=70.000000
+2.0*x=(2.000e+00, 4.000e+00, 6.000e+00, 8.000e+00, 1.000e+01, )
+x!=y
+x==x
+x!=y
+===ここまで実行結果===
+
+[12-3]
+レポート課題11問3を出発点にして， 次のヘッダファイル，mainファイル， Polynomial構造体定義ファイルの雛形， および実行結果に基づいて， 加算代入する関数， 減算代入する関数， 乗算代入する関数， 定数倍する関数， 2つの多項式が同じかどうかを判定するする関数， 2つの多項式が異なるかどうかを判定するする関数 を定義して使ってみて下さい．
+polynomial.h
+#ifndef __POLYNOMIAL__
+#define __POLYNOMIAL__
+
+struct Polynomial{
+  int Size;
+  double* Element;
+};
+
+enum Bool{
+	  True,
+	  False
+};
+
+struct Polynomial make_Polynomial(int size);
+void copy_Polynomial(struct Polynomial *result, struct Polynomial *const arg);
+void free_Polynomial(struct Polynomial *arg);
+void print_Polynomial(struct Polynomial *arg);
+void plusEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *const rhs);
+void minusEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *const rhs);
+void mulEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *const rhs);
+void add_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs);
+void sub_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs);
+void mul_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs);
+void scale_Polynomial(struct Polynomial *result,
+		  const double factor,
+		  struct Polynomial *const arg);
+enum Bool isEqual(struct Polynomial *const lhs,
+	    struct Polynomial *const rhs);
+enum Bool isNotEqual(struct Polynomial *const lhs,
+	       struct Polynomial *const rhs);
+
+#endif
+main_polynomial.c
+#include <stdio.h>
+#include"polynomial.h"
+
+int main(void){
+  int i;
+  struct Polynomial x=make_Polynomial(5), y=make_Polynomial(5), z=make_Polynomial(0);
+  for(i=0;i<x.Size;i++){
+    x.Element[i]=(double)(i+1);
+  }
+  for(i=0;i<y.Size;i++){
+    y.Element[i]=(double)(i+2);
+  }
+  printf("x="); print_Polynomial(&x); printf("\n");
+  printf("y="); print_Polynomial(&y); printf("\n");
+  printf("x+=y="); plusEqual_Polynomial(&x, &y); print_Polynomial(&x); printf("\n");
+  printf("x-=y="); minusEqual_Polynomial(&x, &y); print_Polynomial(&x); printf("\n");
+  printf("x*=y="); mulEqual_Polynomial(&x, &y); print_Polynomial(&x); printf("\n");
+  printf("x+y="); add_Polynomial(&z,&x,&y); print_Polynomial(&z); printf("\n");
+  printf("y+x="); add_Polynomial(&z,&y,&x); print_Polynomial(&z); printf("\n");
+  printf("x-y="); sub_Polynomial(&z,&x,&y); print_Polynomial(&z); printf("\n");
+  printf("y-x="); sub_Polynomial(&z,&y,&x); print_Polynomial(&z); printf("\n");
+  printf("x*y="); mul_Polynomial(&z,&x,&y); print_Polynomial(&z); printf("\n");
+  printf("y*x="); mul_Polynomial(&z,&y,&x); print_Polynomial(&z); printf("\n");
+  printf("2.0*x="); scale_Polynomial(&z, 2.0, &x); print_Polynomial(&z); printf("\n");
+  if(isEqual(&x, &y)==True){
+    printf("x==y\n");
+  }
+  else{
+    printf("x!=y\n");
+  }
+  if(isEqual(&x,&x)==True){
+    printf("x==x\n");
+  }
+  else{
+    printf("x!=x\n");
+  }
+  if(isNotEqual(&x, &y)==True){
+    printf("x!=y\n");
+  }
+  else{
+    printf("x==y\n");
+  }
+  free_Polynomial(&x);
+  free_Polynomial(&y);
+  free_Polynomial(&z);
+  return 0;
+}
+polynomialp.c
+#include<stdio.h>
+#include<stdlib.h>
+#include"polynomial.h"
+
+struct Polynomial make_Polynomial(int size){
+  struct Polynomial result;
+  result.Size=size;
+  if(size==0){
+    result.Element=NULL;
+  }
+  else{
+    result.Element=malloc(size*sizeof(double));
+    if(result.Element == NULL){
+      printf("Polynomial:Out of Memory!\n");
+      exit(1);
+    }
+  }
+  return result;
+}
+
+void copy_Polynomial(struct Polynomial *result, struct Polynomial *const arg){
+ int i;
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Polynomial:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+
+void free_Polynomial(struct Polynomial *arg){
+  free(arg->Element);
+  return;
+}
+
+void print_Polynomial(struct Polynomial *arg){
+  int i;
+  for(i=0;i<arg->Size;i++){
+    printf("(%.3e)t^%d+", arg->Element[i], i);
+  }
+  return;
+}
+
+void plusEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *rhs){
+  int i;
+  if(lhs->Size==0||rhs->Size==0){
+    printf("plusEqual_Polynomial(struct Polynomial, struct Polynomial): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return;
+}
+
+void minusEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *rhs){
+  int i;
+  if(lhs->Size==0||rhs->Size==0){
+    printf("minusEqual_Polynomial(struct Polynomial, struct Polynomial): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return;
+}
+
+void mulEqual_Polynomial(struct Polynomial *lhs,
+		struct Polynomial *const rhs){
+  int i, j;
+  double *tmp;
+  if(lhs->Size==0||rhs->Size==0){
+    printf("mulEqual_Polynomial(struct Polynomial *, struct Polynomial *const ): invalid argument\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  return;
+}
+
+void add_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs){
+  if(result==lhs||result==rhs){
+    printf("add_Polynomial(struct Polynomial *, struct Polynomial *const, struct Polynomial *const ): invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, lhs);
+  plusEqual_Polynomial(result, rhs);
+  return;
+}
+
+void sub_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs){
+    if(result==lhs||result==rhs){
+    printf("sub_Polynomial(struct Polynomial *, struct Polynomial *const, struct Polynomial *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, lhs);
+  minusEqual_Polynomial(result, rhs);
+  return;
+}
+
+void mul_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs){
+    if(result==lhs||result==rhs){
+    printf("mul_Polynomial(struct Polynomial *, struct Polynomial *const, struct Polynomial *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, lhs);
+  mulEqual_Polynomial(result, rhs);
+  return;
+}
+
+void scale_Polynomial(struct Polynomial *result,
+		  const double factor,
+		  struct Polynomial *const arg){
+  int i;
+  if(result==arg){
+    printf("scale_Polynomial(struct Polynomial *, const double, struct Vedctor *const); invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, arg);
+  /***ここに何か書く***/
+  return;
+}
+
+enum Bool isEqual(struct Polynomial *const lhs,
+	    struct Polynomial *const rhs){
+  int i;
+  /***ここに何か書く***/
+}
+
+enum Bool isNotEqual(struct Polynomial *const lhs,
+	       struct Polynomial *const rhs){
+  /***ここに何か書く***/
+  }
+}
+x=(1.000e+00)t^0+(2.000e+00)t^1+(3.000e+00)t^2+(4.000e+00)t^3+(5.000e+00)t^4+
+y=(2.000e+00)t^0+(3.000e+00)t^1+(4.000e+00)t^2+(5.000e+00)t^3+(6.000e+00)t^4+
+x+=y=(3.000e+00)t^0+(5.000e+00)t^1+(7.000e+00)t^2+(9.000e+00)t^3+(1.100e+01)t^4+
+x-=y=(1.000e+00)t^0+(2.000e+00)t^1+(3.000e+00)t^2+(4.000e+00)t^3+(5.000e+00)t^4+
+x*=y=(2.000e+00)t^0+(7.000e+00)t^1+(1.600e+01)t^2+(3.000e+01)t^3+(5.000e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+x+y=(4.000e+00)t^0+(1.000e+01)t^1+(2.000e+01)t^2+(3.500e+01)t^3+(5.600e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+y+x=(4.000e+00)t^0+(1.000e+01)t^1+(2.000e+01)t^2+(3.500e+01)t^3+(5.600e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+x-y=(0.000e+00)t^0+(4.000e+00)t^1+(1.200e+01)t^2+(2.500e+01)t^3+(4.400e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+y-x=(0.000e+00)t^0+(-4.000e+00)t^1+(-1.200e+01)t^2+(-2.500e+01)t^3+(-4.400e+01)t^4+(-5.800e+01)t^5+(-5.800e+01)t^6+(-4.900e+01)t^7+(-3.000e+01)t^8+
+x*y=(4.000e+00)t^0+(2.000e+01)t^1+(6.100e+01)t^2+(1.460e+02)t^3+(3.010e+02)t^4+(5.080e+02)t^5+(7.360e+02)t^6+(9.340e+02)t^7+(1.029e+03)t^8+(9.240e+02)t^9+(7.130e+02)t^10+(4.440e+02)t^11+(1.800e+02)t^12+
+y*x=(4.000e+00)t^0+(2.000e+01)t^1+(6.100e+01)t^2+(1.460e+02)t^3+(3.010e+02)t^4+(5.080e+02)t^5+(7.360e+02)t^6+(9.340e+02)t^7+(1.029e+03)t^8+(9.240e+02)t^9+(7.130e+02)t^10+(4.440e+02)t^11+(1.800e+02)t^12+
+2.0*x=(4.000e+00)t^0+(1.400e+01)t^1+(3.200e+01)t^2+(6.000e+01)t^3+(1.000e+02)t^4+(1.160e+02)t^5+(1.160e+02)t^6+(9.800e+01)t^7+(6.000e+01)t^8+
+x!=y
+x==x
+x!=y
+
+[解答]
+以下にソースプログラムpolynomialp.cを示す。
+===ここからpolynomialp.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include"polynomial.h"
+
+struct Polynomial make_Polynomial(int size){
+  struct Polynomial result;
+  result.Size=size;
+  if(size==0){
+    result.Element=NULL;
+  }
+  else{
+    result.Element=malloc(size*sizeof(double));
+    if(result.Element == NULL){
+      printf("Polynomial:Out of Memory!\n");
+      exit(1);
+    }
+  }
+  return result;
+}
+
+void copy_Polynomial(struct Polynomial *result, struct Polynomial *const arg){
+ int i;
+  result->Size=arg->Size;
+  if(result->Element!=NULL){
+    free(result->Element);
+  }
+  result->Element=malloc(result->Size*sizeof(double));
+  if(result->Element==NULL){
+    printf("copy_Polynomial:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<result->Size;i++){
+    result->Element[i]=arg->Element[i];
+  }
+  return;
+}
+
+void free_Polynomial(struct Polynomial *arg){
+  free(arg->Element);
+  return;
+}
+
+void print_Polynomial(struct Polynomial *arg){
+  int i;
+  for(i=0;i<arg->Size;i++){
+    printf("(%.3e)t^%d+", arg->Element[i], i);
+  }
+  return;
+}
+
+void plusEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *rhs){
+  int i;
+  if(lhs->Size==0||rhs->Size==0){
+    printf("plusEqual_Polynomial(struct Polynomial, struct Polynomial): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  double *tmp;
+  if(lhs->Size<rhs->Size){
+    tmp=malloc(rhs->Size*sizeof(double));
+    if(tmp==NULL){
+      printf("plusEqual_Polynomial:Out of Memory\n");
+      exit(1);
+    }
+    for(i=0;i<lhs->Size;i++){
+      tmp[i]=lhs->Element[i];
+    }
+    for(i=lhs->Size;i<rhs->Size;i++){
+      tmp[i]=0.0;
+    }
+    free(lhs->Element);
+    lhs->Element=tmp;
+    lhs->Size=rhs->Size;
+  }
+  for(i=0;i<lhs->Size;i++){
+    lhs->Element[i]+=rhs->Element[i];
+  }
+  return;
+}
+
+void minusEqual_Polynomial(struct Polynomial *lhs, struct Polynomial *rhs){
+  int i;
+  if(lhs->Size==0||rhs->Size==0){
+    printf("minusEqual_Polynomial(struct Polynomial, struct Polynomial): Size Unmatched\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  double *tmp;
+  if(lhs->Size<rhs->Size){
+    tmp=malloc(rhs->Size*sizeof(double));
+    if(tmp==NULL){
+      printf("plusEqual_Polynomial:Out of Memory\n");
+      exit(1);
+    }
+    for(i=0;i<lhs->Size;i++){
+      tmp[i]=lhs->Element[i];
+    }
+    for(i=lhs->Size;i<rhs->Size;i++){
+      tmp[i]=0.0;
+    }
+    free(lhs->Element);
+    lhs->Element=tmp;
+    lhs->Size=rhs->Size;
+  }
+  for(i=0;i<lhs->Size;i++){
+    lhs->Element[i]-=rhs->Element[i];
+  }
+  return;
+}
+
+void mulEqual_Polynomial(struct Polynomial *lhs,
+		struct Polynomial *const rhs){
+  int i, j;
+  double *tmp;
+  if(lhs->Size==0||rhs->Size==0){
+    printf("mulEqual_Polynomial(struct Polynomial *, struct Polynomial *const ): invalid argument\n");
+    exit(1);
+  }
+  /***ここに何か書く***/
+  tmp=malloc((lhs->Size+rhs->Size-1)*sizeof(double));
+  if(tmp==NULL){
+    printf("mulEqual_Polynomial:Out of Memory\n");
+    exit(1);
+  }
+  for(i=0;i<lhs->Size+rhs->Size-1;i++){
+    tmp[i] = 0.0;
+  }
+  for(i=0;i<lhs->Size;i++){
+    for(j=0;j<rhs->Size;j++){
+      tmp[i+j]+=lhs->Element[i]*rhs->Element[j];
+    }
+  }
+  free(lhs->Element);
+  lhs->Element=tmp;
+  lhs->Size=lhs->Size+rhs->Size-1;
+  return;
+}
+
+void add_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs){
+  if(result==lhs||result==rhs){
+    printf("add_Polynomial(struct Polynomial *, struct Polynomial *const, struct Polynomial *const ): invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, lhs);
+  plusEqual_Polynomial(result, rhs);
+  return;
+}
+
+void sub_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs){
+    if(result==lhs||result==rhs){
+    printf("sub_Polynomial(struct Polynomial *, struct Polynomial *const, struct Polynomial *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, lhs);
+  minusEqual_Polynomial(result, rhs);
+  return;
+}
+
+void mul_Polynomial(struct Polynomial *result,
+		struct Polynomial *const lhs,
+		struct Polynomial *const rhs){
+    if(result==lhs||result==rhs){
+    printf("mul_Polynomial(struct Polynomial *, struct Polynomial *const, struct Polynomial *const): invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, lhs);
+  mulEqual_Polynomial(result, rhs);
+  return;
+}
+
+void scale_Polynomial(struct Polynomial *result,
+		  const double factor,
+		  struct Polynomial *const arg){
+  int i;
+  if(result==arg){
+    printf("scale_Polynomial(struct Polynomial *, const double, struct Vedctor *const); invalid argument\n");
+    exit(1);
+  }
+  copy_Polynomial(result, arg);
+  /***ここに何か書く***/
+  for(i=0;i<result->Size;i++){
+    result->Element[i]*=factor;
+  }
+  return;
+}
+
+enum Bool isEqual(struct Polynomial *const lhs,
+	    struct Polynomial *const rhs){
+  int i;
+  /***ここに何か書く***/
+  if(lhs->Size!=rhs->Size){
+    return False;
+  }
+  for(i=0;i<lhs->Size;i++){
+    if(lhs->Element[i]!=rhs->Element[i]){
+      return False;
+    }
+  }
+  return True;
+}
+
+enum Bool isNotEqual(struct Polynomial *const lhs,
+	       struct Polynomial *const rhs){
+  int i;
+  /***ここに何か書く***/
+  if(lhs->Size!=rhs->Size){
+    return True;
+  }
+  for(i=0;i<lhs->Size;i++){
+    if(lhs->Element[i]!=rhs->Element[i]){
+      return True;
+    }
+  }
+  return False;
+}
+===ここまでpolynomialp.c===
+以下に実行結果を示す。
+===ここから実行結果===
+x=(1.000e+00)t^0+(2.000e+00)t^1+(3.000e+00)t^2+(4.000e+00)t^3+(5.000e+00)t^4+
+y=(2.000e+00)t^0+(3.000e+00)t^1+(4.000e+00)t^2+(5.000e+00)t^3+(6.000e+00)t^4+
+x+=y=(3.000e+00)t^0+(5.000e+00)t^1+(7.000e+00)t^2+(9.000e+00)t^3+(1.100e+01)t^4+
+x-=y=(1.000e+00)t^0+(2.000e+00)t^1+(3.000e+00)t^2+(4.000e+00)t^3+(5.000e+00)t^4+
+x*=y=(2.000e+00)t^0+(7.000e+00)t^1+(1.600e+01)t^2+(3.000e+01)t^3+(5.000e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+x+y=(4.000e+00)t^0+(1.000e+01)t^1+(2.000e+01)t^2+(3.500e+01)t^3+(5.600e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+y+x=(4.000e+00)t^0+(1.000e+01)t^1+(2.000e+01)t^2+(3.500e+01)t^3+(5.600e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(4.900e+01)t^7+(3.000e+01)t^8+
+x-y=(0.000e+00)t^0+(4.000e+00)t^1+(1.200e+01)t^2+(2.500e+01)t^3+(4.400e+01)t^4+(5.800e+01)t^5+(5.800e+01)t^6+(-3.607e+251)t^7+(3.000e+01)t^8+
+y-x=(0.000e+00)t^0+(-4.000e+00)t^1+(-1.200e+01)t^2+(-2.500e+01)t^3+(-4.400e+01)t^4+(-5.800e+01)t^5+(-5.800e+01)t^6+(-4.900e+01)t^7+(-3.000e+01)t^8+
+x*y=(4.000e+00)t^0+(2.000e+01)t^1+(6.100e+01)t^2+(1.460e+02)t^3+(3.010e+02)t^4+(5.080e+02)t^5+(7.360e+02)t^6+(9.340e+02)t^7+(1.029e+03)t^8+(9.240e+02)t^9+(7.130e+02)t^10+(4.440e+02)t^11+(1.800e+02)t^12+
+y*x=(4.000e+00)t^0+(2.000e+01)t^1+(6.100e+01)t^2+(1.460e+02)t^3+(3.010e+02)t^4+(5.080e+02)t^5+(7.360e+02)t^6+(9.340e+02)t^7+(1.029e+03)t^8+(9.240e+02)t^9+(7.130e+02)t^10+(4.440e+02)t^11+(1.800e+02)t^12+
+2.0*x=(4.000e+00)t^0+(1.400e+01)t^1+(3.200e+01)t^2+(6.000e+01)t^3+(1.000e+02)t^4+(1.160e+02)t^5+(1.160e+02)t^6+(9.800e+01)t^7+(6.000e+01)t^8+
+x!=y
+x==x
+x!=y
+===ここまで実行結果===
+
+------------------------------
+AF24025 木口颯人

@@ -1,0 +1,305 @@
+情報処理1レポート(06)(11月17日出題)
+
+AF24025 木口颯人
+
+[06-1]
+bfileo1_4_2.cを書き換えて、 レポート課題04の問4で作成したプログラム (解答例ではreport9-1.c)を実行することによって作成される ファイルshort1000-1.datから
+
+    2バイトづつ1000個のデータを入力して short型の配列に格納し、
+    そのi番目の要素に2i+0.8を乗じて、
+    バイナリファイルshort1000-1new.datに出力 
+
+するプログラムを作成して下さい。 正しく計算するために、係数中の整数定数には小数点を用い、 整数変数を一旦double型に変換してから計算し、 あらためて配列の要素に代入する際に short型に変換することに注意してください。
+
+[解答]
+次にソースプログラムbfileo1_4_2-1.cを示す:
+
+===ここからbfileo1_4_2-1.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  int chk, i;
+  short a[1000];
+  fp=fopen("short1000-1.dat", "rb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fread(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Read Error\n");
+    exit(1);
+  }
+  fclose(fp);
+
+  for(i=0;i<(int)(sizeof(a)/sizeof(a[0]));i++){
+    a[i]=(short)((2.0*(double)i+0.8)*(double)a[i]);
+  }
+
+  fp=fopen("short1000-1new.dat", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fwrite(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Write Error\n");
+    exit(1);
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでbfile1_4_2-1.c===
+
+[06-2]
+レポート課題04の問6-7で作成した音声RAWファイル pcm-8000Hz-1c-2byte-1000Hz-2sec.rawを入力して、 音量が線形に減衰して最終的に音量0になるように加工して バイナリファイルpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.raw を出力するプログラムを作成して下さい。 また、音声RAWバイナリファイル sparcle0.raw を入力ファイルに指定すると その線形減衰ファイルが得られることを確認してください。 次の問題を解いてからの方が良いと思います。 
+
+[解答]
+次にソースプログラムbfileo1_4_2-2.cを示す:
+
+===ここからbfileo1_4_2-2.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  int chk, i;
+  short a[16000];
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec.raw", "rb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fread(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Read Error\n");
+    exit(1);
+  }
+  fclose(fp);
+
+  for(i=0;i<(int)(sizeof(a)/sizeof(a[0]));i++){
+    a[i]=(short)(((double)a[i])*(1.0-((double)i)/15999.0));
+  }
+
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.raw", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fwrite(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Write Error\n");
+    exit(1);
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでbfileo1_4_2-2.c===
+
+===ここからpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.rawの実行結果===
+sox:      SoX v14.4.2
+
+Input File     : 'pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.raw'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+File Size      : 32.0k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:100%  00:00:02.00 [00:00:00.00] Out:16.0k [!=====|=====!]        Clip:0    
+Done.
+===ここまでpcm-8000Hz-1c-2byte-1000Hz-2sec-decay.rawの実行結果===
+ピーという音がなって小さくなっていった。
+
+次に、音声RAWバイナリファイルsparcle0.rawを入力ファイルに指定して線形減衰ファイルが得られることを確認する。
+===ここからbfileo1_4_2-3===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  int chk, i;
+  short a[16000];
+  fp=fopen("sparcle0.raw", "rb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fread(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Read Error\n");
+    exit(1);
+  }
+  fclose(fp);
+
+  for(i=0;i<(int)(sizeof(a)/sizeof(a[0]));i++){
+    a[i]=(short)(((double)a[i])*(1.0-((double)i)/15999.0));
+  }
+
+  fp=fopen("sparcle0-decay.raw", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fwrite(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Write Error\n");
+    exit(1);
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでbfileo1_4_2-3.c===
+
+===ここからsparcle0-decay.rawの実行結果===
+sox:      SoX v14.4.2
+
+Input File     : 'sparcle0-decay.raw'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+File Size      : 32.0k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:100%  00:00:02.00 [00:00:00.00] Out:16.0k [======|======]        Clip:0    
+Done.
+===ここまでsparcle0-decay.rawの実行結果===
+sparcle0-decay.cを再生したところ音量が徐々に下がっていた。
+
+[06-3]
+上の問を解くための考察として、 次の「あ」から「け」に適切に埋めてください。
+
+ファイルpcm-8000Hz-1c-2byte-1000Hz-2sec.rawには、 サンプリングレート「あ」Hz、モノラル、 「い」ビット符号つきデータとして、 「う」秒間の波形データが格納されているので、 これを入力するために、 「え」型「お」個の要素を持つ配列aを用意して、 fread関数を用いて配列aに入力します。
+
+音量を減衰するには、配列の各要素を1以下の小数で乗じます。 線形に減衰するには、 先頭要素については「か」倍、末尾要素については「き」倍し、 その間の要素については「か」から「き」までの適切な小数で乗じます。 すなわち、0番目の要素に乗じる係数が1.0、 対象データの要素数は「お」なので「く」番目の要素に乗じる係数が0.0、i番目の要素に乗じる係数は「け」になります。
+
+プログラム作成上は、 係数を小数として計算するために、 整数定数には小数点を用い、 int型やshort型については一旦 double型に変換してから計算し、 配列aの要素に値を代入する際に short型に変換します。 
+
+[解答]
+ファイルpcm-8000Hz-1c-2byte-1000Hz-2sec.rawには、 サンプリングレート「8000」Hz、モノラル、 「16」ビット符号つきデータとして、 「2」秒間の波形データが格納されているので、 これを入力するために、 「short」型「16000」個の要素を持つ配列aを用意して、 fread関数を用いて配列aに入力します。
+
+音量を減衰するには、配列の各要素を1以下の小数で乗じます。 線形に減衰するには、 先頭要素については「1.0」倍、末尾要素については「0.0」倍し、 その間の要素については「1.0」から「0.0」までの適切な小数で乗じます。 すなわち、0番目の要素に乗じる係数が1.0、 対象データの要素数は「16000」なので「15999」番目の要素に乗じる係数が0.0、i番目の要素に乗じる係数は「1.0-i/15999.0」になります。
+
+プログラム作成上は、 係数を小数として計算するために、 整数定数には小数点を用い、 int型やshort型については一旦 double型に変換してから計算し、 配列aの要素に値を代入する際に short型に変換します。
+
+[06-4]
+(発展課題: オプション) 本レポート課題問2において減衰処理した代わりに， 何か面白い処理を施すことにし， そのプログラム設計指針を説明した上で， プログラムの動作確認を説明して下さい．
+
+[解答]
+音声データを一定の間隔に分け、そのブロックが奇数のときに音が0.5倍になる矩形波のようにするプログラムを作った。
+次にソースプログラムbfileo1_4_2-4.cを示す:
+
+===ここからbfileo1_4_2-4.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  int chk, i, n=500, m;
+  short a[16000];
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec.raw", "rb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fread(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Read Error\n");
+    exit(1);
+  }
+  fclose(fp);
+
+  for(i=0;i<(int)(sizeof(a)/sizeof(a[0]));i++){
+    m = i / n;
+    if (m % 2 == 1){
+      a[i] = (short)((double)a[i]*0.5);
+    }
+  }
+
+  fp=fopen("report06.raw", "wb");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  chk=fwrite(a, sizeof(a[0]), sizeof(a)/sizeof(a[0]), fp);
+  if(chk<(int)(sizeof(a)/sizeof(a[0]))){
+    printf("Write Error\n");
+    exit(1);
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでbfile1_4_2-4.c===
+
+===ここからreport06.rawの実行結果===
+sox:      SoX v14.4.2
+
+Input File     : 'report06.raw'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+File Size      : 32.0k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:100%  00:00:02.00 [00:00:00.00] Out:16.0k [!=====|=====!]        Clip:0    
+Done.
+===ここまでreport06.rawの実行結果===
+
+------------------------------
+AF24025 木口颯人

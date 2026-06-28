@@ -1,0 +1,309 @@
+情報処理1レポート(01)(10月6日出題)
+
+AF24025 木口颯人
+
+[01-1]
+次のプログラムfile2.cを改訂して， 1回のプログラム実行によって， test.datにはsin(1.0)を書き込むと共に， test2.datにはcos(1.0)を書き込むようにして下さい．
+file2.c
+
+#include<stdio.h>
+#include<stdlib.h>
+#include<math.h>
+
+int main(void){
+  FILE *fp;
+  fp=fopen("test.dat", "w");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  fprintf(fp, "%f\n", sin(1.0));
+  fclose(fp);
+  return 0;
+}
+
+ただし，次の2通りのプログラムを作成してください．
+    ⅰ.ファイルへのポインタを二つ(例えばfp1とfp2)用意してそれぞれをtest.datとtest2.datに用いる．
+    ⅱ.ファイルへのポインタを一つだけ用意して，初めにtest.datをオープンしてsin(1.0)を書き込んでクローズし，次にtest2.datをオープンしてcos(1.0)を書き込んでクローズする． 
+
+[解答]
+次にソースプログラムfile2-1.cを示す:
+
+ⅰ.ポインタを二つ用いた場合
+===ここからfile2-1.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<math.h>
+
+int main(void){
+  FILE *fp1, *fp2;
+  fp1=fopen("test.dat", "w");
+  if(fp1==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  fprintf(fp1, "%f\n", sin(1.0));
+  fclose(fp1);
+
+  fp2=fopen("test2.dat", "w");
+  if(fp2==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  fprintf(fp2, "%f\n", cos(1.0));
+  fclose(fp2);
+  return 0;
+}
+===ここまでfile2-1.c===
+
+ⅱ.ポインタを一つだけ用いた場合
+===ここからfile2-1.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<math.h>
+
+int main(void){
+  FILE *fp;
+  fp=fopen("test.dat", "w");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  fprintf(fp, "%f\n", sin(1.0));
+  fclose(fp);
+
+  fp=fopen("test2.dat", "w");
+  if(fp==NULL){
+    printf("File Can't Open\n");
+    exit(1);
+  }
+  fprintf(fp, "%f\n", cos(1.0));
+  fclose(fp);
+  return 0;
+}
+===ここまでfile2-1.c===
+
+次にfile2-1.cの実行結果を示す.
+ⅰ.ポインタを二つ用いた場合
+===ここからfile2-1.cの実行結果===
+comm@comm-VirtualBox:~/ドキュメント/情報処理1/No01$ cat test.dat
+0.841471
+comm@comm-VirtualBox:~/ドキュメント/情報処理1/No01$ cat test2.dat
+0.540302
+===ここまでfile2-1.cの実行結果===
+
+ⅱ.ポインタを一つだけ用いた場合
+===ここからfile2-1.cの実行結果===
+comm@comm-VirtualBox:~/ドキュメント/情報処理1/No01$ cat test.dat
+0.841471
+comm@comm-VirtualBox:~/ドキュメント/情報処理1/No01$ cat test2.dat
+0.540302
+===ここまでfile2-1.cの実行結果===
+
+[01-2]
+ file5.cを改訂し，次の3つのファイルそれぞれに対して，ファイル内の文字'a'の個数を画面表示するようにして下さい．
+
+    /usr/share/dict/words
+    freqword-linux.txt
+    TomSawyer1.txt 
+
+[解答]
+次にソースプログラムfile5-2.cを示す:
+
+===ここからfile5-2.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  const char *filename[]={"/usr/share/dict/words", "freqword-linux.txt", "TomSawyer1.txt"};
+  int ch, i;
+
+  for (i = 0; i < 3; i++) {
+    fp = fopen(filename[i], "r");
+    if(fp==NULL){
+      printf("Can't Open File %s\n", filename[i]);
+      exit(1);
+    }
+    int count = 0;
+    while(1){
+      ch=fgetc(fp);
+      if(ch==EOF){
+        break;
+      }
+      else if(ch =='a') {
+        count++;
+      }
+    }
+    fclose(fp);
+    printf("%sの'a'の個数：%d\n", filename[i], count);
+  }
+  return 0;
+}
+===ここまでfile5-2.c===
+
+次にfile5-2.cの実行結果を示す。
+===ここからfile5-2.cの実行結果===
+/usr/share/dict/wordsの'a'の個数：66262
+freqword-linux.txtの'a'の個数：17619
+TomSawyer1.txtの'a'の個数：723
+===ここまでfile5-2.cの実行結果===
+
+[01-3]
+file5.cを改訂し，次の3つのファイルそれぞれに対して，ファイル内の数字の個数を画面表示するようにして下さい．
+
+    /usr/share/dict/words
+    freqword-linux.txt
+    TomSawyer1.txt 
+
+ただし，以下のできるだけ番号の大きい方法を採用して下さい．
+
+    1. 第一ステップとしては一つ一つ判定するような
+
+    if(ch=='0' || ch=='1' ||...)
+
+    2. ASCIIで数字は連番であることを利用して不等号を用いましょう．
+
+    if(ch>='0' && ...)
+
+    3. 適切な文字操作関数を用いましょう． 
+
+[解答]
+次にソースプログラムfile5-3.cを示す：
+
+===ここからfile5-3.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  const char *filename[]={"/usr/share/dict/words", "freqword-linux.txt", "TomSawyer1.txt"};
+  int ch, i;
+
+  for (i = 0; i < 3; i++) {
+    fp = fopen(filename[i], "r");
+    if(fp==NULL){
+      printf("Can't Open File %s\n", filename[i]);
+      exit(1);
+    }
+    int count = 0;
+    while(1){
+      ch=fgetc(fp);
+      if(ch==EOF){
+        break;
+      }
+      else if('0' <= ch && ch <= '9') {
+        count++;
+      }
+    }
+    fclose(fp);
+    printf("%sの数字の個数：%d\n", filename[i], count);
+  }
+  return 0;
+}
+===ここまでfile5-3.c===
+
+次にfile5-3.cの実行結果を示す。
+===ここからfile5-3.cの実行結果===
+/usr/share/dict/wordsの数字の個数：0
+freqword-linux.txtの数字の個数：8
+TomSawyer1.txtの数字の個数：0
+===ここまでfile5-3.cの実行結果===
+
+[01-4]
+ file5.cを改訂し，次の3つのファイルそれぞれに対して，ファイルの行数を画面表示するようにして下さい．
+
+    /usr/share/dict/words
+    freqword-linux.txt
+    TomSawyer1.txt 
+
+[解答]
+次にソースプログラムfile5-4.cを示す：
+
+===ここからfile5-4.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp;
+  const char *filename[]={"/usr/share/dict/words", "freqword-linux.txt", "TomSawyer1.txt"};
+  int ch, i;
+
+  for (i = 0; i < 3; i++) {
+    fp = fopen(filename[i], "r");
+    if(fp==NULL){
+      printf("Can't Open File %s\n", filename[i]);
+      exit(1);
+    }
+    int count = 0;
+    while(1){
+      ch=fgetc(fp);
+      if(ch==EOF){
+        break;
+      }
+      else if(ch == '\n') {
+        count++;
+      }
+    }
+    fclose(fp);
+    printf("%sの行数：%d\n", filename[i], count);
+  }
+  return 0;
+}
+===ここまでfile5-4.c===
+
+次にfile5-4.cの実行結果を示す。
+===ここからfile5-4.cの実行結果===
+/usr/share/dict/wordsの行数：104334
+freqword-linux.txtの行数：33533
+TomSawyer1.txtの行数：350
+===ここまでfile5-4.cの実行結果===
+
+[01-5]
+file5.cを改訂し，2つの入力ファイルが同じ内容か否か，異なる内容ならば何文字(バイト)目から異なるかを画面表示するようにして下さい． 例えば， C.txt と C2.txt について適用して下さい．
+
+[解答]
+次にソースプログラムfile5-5.cを示す：
+
+===ここからfile5-5.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+int main(void){
+  FILE *fp1, *fp2;
+  const char *filename1="C.txt", *filename2="C2.txt";
+  int ch1, ch2;
+  int count = 0;
+
+  fp1 = fopen(filename1, "r");
+  fp2 = fopen(filename2, "r");
+  if(fp1==NULL || fp2==NULL){
+    printf("Can't Open File %s\n", filename1);
+    exit(1);
+  }
+  while(1){
+    ch1=fgetc(fp1);
+    ch2=fgetc(fp2);
+    count++;
+    if(ch1==EOF && ch2==EOF){
+      printf("2つのファイルは同じ内容\n");
+      break;
+    }
+    else if(ch1==EOF || ch2==EOF || ch1!=ch2){
+      printf("%d文字目から異なる\n", count);
+      break;
+    }
+  }
+  fclose(fp1);
+  fclose(fp2);
+  return 0;
+}
+===ここまでfile5-5.c===
+
+次にfile5-5.cの実行結果を示す。
+===ここからfile5-5.cの実行結果===
+1673文字目から異なる
+===ここまでfile5-5.cの実行結果===
+
+------------------------------
+AF24025 木口颯人

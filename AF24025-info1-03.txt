@@ -1,0 +1,450 @@
+情報処理1レポート(03)(10月20日出題)
+
+AF24025 木口颯人
+
+[03-1]
+file_fgets_sscanf.cを改訂して， for_file5.5.1.txtに対して， 第5列目の値が1000以上20000未満の情報だけを画面表示するように プログラムを改訂して下さい．実行結果は次の通り:
+report5-1result.txt
+
+1	Algeria	Africa	1520	2382	31599	58991
+2	Argentina	Latin-America	8380	2767	37032	54522
+3	Australia	Oceanea	20090	7713	18838	25286
+7	Bolivia	Latin-America	830	1099	8329	16966
+8	Brazil	Latin-America	4400	8512	169202	243259
+12	Canada	North-Americal	19020	9976	30679	36352
+14	China	Asia	750	9561	1276301	1516664
+15	Colombia	Latin-America	2140	1139	38905	62284
+19	Egypt	Africa	1080	1001	68119	115480
+20	Ethiopia	Africa	100	1097	66175	212732
+28	India	Asia	380	3288	1006770	1532674
+29	Indonesia	Asia	1080	1905	212565	318264
+30	Iran	Asia	2300	1648	76429	170269
+35	Kazakstan	Asia	1350	2671	16928	22260
+42	Mali	Africa	240	1240	12559	36817
+43	Mexico	Latin-America	3670	1958	98881	154120
+49	Niger	Africa	200	1267	10805	34576
+53	Peru	Latin-America	2420	1285	25562	42292
+58	Russia	Europe	2410	17075	146196	114318
+60	South-Africa	Africa	3520	1221	46257	91466
+61	Saudi-Arabia	Asia	6800	2150	21661	59812
+73	U.S.A.	North-America	28020	9809	277825	347543
+
+[解答]
+次にソースプログラムfile_fgets_sscanf_1.cを示す:
+
+===ここからfile_fgets_sscanf_1.c===
+ #include<stdio.h>
+#include<stdlib.h>
+
+#define BUF_SIZE	1024
+
+int main(void){
+  FILE *fp;
+  int num, area, gdp, pop2000, pop2050;
+  char *ch_fgets;
+  int ch_sscanf;
+  char nation[256], region[256];
+  char buf[BUF_SIZE];
+  fp=fopen("for_file5.5.1.txt", "r");
+  if(fp==NULL){
+    printf("Can't Open File\n");
+    exit(1);
+  }
+  while(1){
+	
+    ch_fgets=fgets(buf, BUF_SIZE, fp);
+    if(ch_fgets==NULL){
+      break;
+    }
+    ch_sscanf=sscanf(buf, "%d%s%s%d%d%d%d", 
+		     &num, nation, region, &gdp,
+		     &area, &pop2000, &pop2050);
+    if(ch_sscanf!=7){
+      printf("Read Error\n");
+      break;
+    }
+    if(1000 <= area && area < 20000){
+      printf("%d\t%s\t%s\t%d\t%d\t%d\t%d\n",
+	   num, nation, region, gdp, area, pop2000, pop2050);
+    }
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets_sscanf_1.c===
+
+===ここからfile_fgets_sscanf_1.cの実行結果===
+1       Algeria Africa  1520    2382    31599   58991
+2       Argentina       Latin-America   8380    2767    37032   54522
+3       Australia       Oceanea 20090   7713    18838   25286
+7       Bolivia Latin-America   830     1099    8329    16966
+8       Brazil  Latin-America   4400    8512    169202  243259
+12      Canada  North-Americal  19020   9976    30679   36352
+14      China   Asia    750     9561    1276301 1516664
+15      Colombia        Latin-America   2140    1139    38905   62284
+19      Egypt   Africa  1080    1001    68119   115480
+20      Ethiopia        Africa  100     1097    66175   212732
+28      India   Asia    380     3288    1006770 1532674
+29      Indonesia       Asia    1080    1905    212565  318264
+30      Iran    Asia    2300    1648    76429   170269
+35      Kazakstan       Asia    1350    2671    16928   22260
+42      Mali    Africa  240     1240    12559   36817
+43      Mexico  Latin-America   3670    1958    98881   154120
+49      Niger   Africa  200     1267    10805   34576
+53      Peru    Latin-America   2420    1285    25562   42292
+58      Russia  Europe  2410    17075   146196  114318
+60      South-Africa    Africa  3520    1221    46257   91466
+61      Saudi-Arabia    Asia    6800    2150    21661   59812
+73      U.S.A.  North-America   28020   9809    277825  347543
+===ここまでfile_fgets_sscanf_1.cの実行結果===
+
+[03-2]
+file_fgets_sscanf.cを改訂して， for_file5.5.1.txtに対して， 第3列目の値がAsiaである情報だけを画面表示するように プログラムを改訂して下さい．実行結果は次の通り:
+report5-2result.txt
+
+5	Bangladesh	Asia	260	144	128310	218188
+14	China	Asia	750	9561	1276301	1516664
+28	India	Asia	380	3288	1006770	1532674
+29	Indonesia	Asia	1080	1905	212565	318264
+30	Iran	Asia	2300	1648	76429	170269
+32	Israel	Asia	15870	21	6077	9144
+34	Japan	Asia	40940	378	126428	109546
+35	Kazakstan	Asia	1350	2671	16928	22260
+37	Korea(South)	Asia	10610	99	46883	52146
+38	Kuwait	Asia	18720	18	1966	3406
+41	Malaysia	Asia	4370	330	22299	38089
+46	Nepal	Asia	210	141	24347	53621
+52	Pakistan	Asia	480	796	156007	357353
+54	Philippines	Asia	1160	300	75037	130511
+59	Singapore	Asia	30550	1	2848	3355
+61	Saudi-Arabia	Asia	6800	2150	21661	59812
+63	Sri-Lanka	Asia	740	66	18821	26995
+67	Thailand	Asia	2960	513	60495	72969
+69	Turly	Asia	2830	779	65732	97911
+75	Vietnam	Asia	290	332	80549	129763
+76	Yemen	Asia	380	528	18118	61129
+
+[解答]
+次にソースプログラムfile_fgets_sscanf_2.cを示す：
+
+===ここからfile_fgets_sscanf_2.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+#define BUF_SIZE	1024
+
+int main(void){
+  FILE *fp;
+  int num, area, gdp, pop2000, pop2050;
+  char *ch_fgets;
+  int ch_sscanf;
+  char nation[256], region[256];
+  char buf[BUF_SIZE];
+  fp=fopen("for_file5.5.1.txt", "r");
+  if(fp==NULL){
+    printf("Can't Open File\n");
+    exit(1);
+  }
+  while(1){
+	
+    ch_fgets=fgets(buf, BUF_SIZE, fp);
+    if(ch_fgets==NULL){
+      break;
+    }
+    ch_sscanf=sscanf(buf, "%d%s%s%d%d%d%d", 
+		     &num, nation, region, &gdp,
+		     &area, &pop2000, &pop2050);
+    if(ch_sscanf!=7){
+      printf("Read Error\n");
+      break;
+    }
+    if (strcmp(region, "Asia") == 0){
+    printf("%d\t%s\t%s\t%d\t%d\t%d\t%d\n",
+	   num, nation, region, gdp, area, pop2000, pop2050);
+    }
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets_sscanf_2.c===
+
+次にfile_fgets_sscanf_2.cの実行結果を示す。
+===ここからfile_fgets_sscanf_2.cの実行結果===
+5       Bangladesh      Asia    260     144     128310  218188
+14      China   Asia    750     9561    1276301 1516664
+28      India   Asia    380     3288    1006770 1532674
+29      Indonesia       Asia    1080    1905    212565  318264
+30      Iran    Asia    2300    1648    76429   170269
+32      Israel  Asia    15870   21      6077    9144
+34      Japan   Asia    40940   378     126428  109546
+35      Kazakstan       Asia    1350    2671    16928   22260
+37      Korea(South)    Asia    10610   99      46883   52146
+38      Kuwait  Asia    18720   18      1966    3406
+41      Malaysia        Asia    4370    330     22299   38089
+46      Nepal   Asia    210     141     24347   53621
+52      Pakistan        Asia    480     796     156007  357353
+54      Philippines     Asia    1160    300     75037   130511
+59      Singapore       Asia    30550   1       2848    3355
+61      Saudi-Arabia    Asia    6800    2150    21661   59812
+63      Sri-Lanka       Asia    740     66      18821   26995
+67      Thailand        Asia    2960    513     60495   72969
+69      Turly   Asia    2830    779     65732   97911
+75      Vietnam Asia    290     332     80549   129763
+76      Yemen   Asia    380     528     18118   61129
+===ここまでfile_fgets_sscanf_2.cの実行結果===
+
+[03-3]
+file_fgets_sscanf.cを改訂して， for_file5.5.1.txtに対して， 第4列目の平均値を画面表示するようにプログラムを改訂して下さい． (ヒント：平均値は小数です) 
+
+[解答]
+次にソースプログラムfile_fgets_sscanf_3.cを示す：
+
+===ここからfile_fgets_sscanf_3.c===
+#include<stdio.h>
+#include<stdlib.h>
+
+#define BUF_SIZE	1024
+
+int main(void){
+  FILE *fp;
+  int num, area, gdp, pop2000, pop2050;
+  char *ch_fgets;
+  int ch_sscanf;
+  char nation[256], region[256];
+  char buf[BUF_SIZE];
+  int i = 0;
+  double sum = 0;
+  fp=fopen("for_file5.5.1.txt", "r");
+  if(fp==NULL){
+    printf("Can't Open File\n");
+    exit(1);
+  }
+  while(1){
+	
+    ch_fgets=fgets(buf, BUF_SIZE, fp);
+    if(ch_fgets==NULL){
+      break;
+    }
+    ch_sscanf=sscanf(buf, "%d%s%s%d%d%d%d", 
+		     &num, nation, region, &gdp,
+		     &area, &pop2000, &pop2050);
+    if(ch_sscanf!=7){
+      printf("Read Error\n");
+      break;
+    }
+    i++;
+    sum = sum + gdp;
+  }
+  printf("平均値は：%f\n", sum/i);
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets_sscanf_3.c===
+
+次にfile_fgets_sscanf_3.cの実行結果を示す。
+===ここからfile_fgets_sscanf_3.cの実行結果===
+平均値は：8347.307692
+===ここまでfile_fgets_sscanf_3.cの実行結果===
+
+[03-4]
+file_fgets_sscanf.cを改訂して， for_file5.5.1.txtに対して， 第5列目が最大値を取る国名を画面表示するように プログラムを改訂して下さい． (ヒント：国名を保持しておく文字型配列を用意します． また，適切な文字列関数を使います．) 
+
+[解答]
+次にソースプログラムfile_fgets_sscanf_4.cを示す：
+
+===ここからfile_fgets_sscanf_4.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+#define BUF_SIZE	1024
+
+int main(void){
+  FILE *fp;
+  int num, area, gdp, pop2000, pop2050;
+  char *ch_fgets;
+  int ch_sscanf;
+  char nation[256], region[256];
+  char buf[BUF_SIZE];
+  int MAX = 0;
+  char copy[256];
+  fp=fopen("for_file5.5.1.txt", "r");
+  if(fp==NULL){
+    printf("Can't Open File\n");
+    exit(1);
+  }
+  while(1){
+	
+    ch_fgets=fgets(buf, BUF_SIZE, fp);
+    if(ch_fgets==NULL){
+      break;
+    }
+    ch_sscanf=sscanf(buf, "%d%s%s%d%d%d%d", 
+		     &num, nation, region, &gdp,
+		     &area, &pop2000, &pop2050);
+    if(ch_sscanf!=7){
+      printf("Read Error\n");
+      break;
+    }
+    if (MAX < area){
+      MAX = area;
+      strcpy(copy, nation);
+    }
+  }
+  printf("5列目が最大値を取る国は：%s\n", copy);
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets_sscanf_4.c===
+
+次にfile_fgets_sscanf_4.cの実行結果を示す。
+===ここからfile_fgets_sscanf_4.cの実行結果===
+5列目が最大値を取る国は：Russia
+===ここまでfile_fgets_sscanf_4.cの実行結果===
+
+[03-5]
+次のプログラムでは， ある項目が読み込めないような場合を想定して， 読み込めなかった行の内容と共に， 何行目の何項目目を読み込めなかったのかを画面表示しています． ここで，fgets関数は必ず1行読み込めると仮定しています．
+file_fgets_sscanf2.c
+
+#include<stdio.h>
+#include<stdlib.h>
+
+#define BUF_SIZE	1024
+
+int main(void){
+  FILE *fp;
+  int num, area, gdp, pop2000, pop2050;
+  char *ch_fgets;
+  int ch_sscanf;
+  char nation[256], region[256];
+  char buf[BUF_SIZE];
+  int line=1;
+  fp=fopen("for_file5.5.1error0.txt", "r");
+  if(fp==NULL){
+    printf("Can't Open File\n");
+    exit(1);
+  }
+  while(1){
+	
+    ch_fgets=fgets(buf, BUF_SIZE, fp);
+    if(ch_fgets==NULL){
+      break;
+    }
+    ch_sscanf=sscanf(buf, "%d%s%s%d%d%d%d", 
+		     &num, nation, region, &gdp,
+		     &area, &pop2000, &pop2050);
+    if(ch_sscanf!=7){
+      printf("Read Error:buf=%spop2000=%d\tpop2050=%d\tch_sscanf=%d\n",
+	     buf, pop2000, pop2050, ch_sscanf);
+      break;
+    }
+    printf("%d\t%s\t%s\t%d\t%d\t%d\t%d\n",
+	   num, nation, region, gdp, area, pop2000, pop2050);
+    line++;
+  }
+  fclose(fp);
+  return 0;
+}
+
+この例では，「ABCDE」が「%d」の 書式に合わないので読み込みエラーが発生します． (pop2000とpop2050を表示してみると， 一つ前に読み込んだ値16928と22260のままです．自分で確認してください．) そしてsscanf関数の戻り値が7でなく5になっています．
+
+では「ABCDE」の代わりに次のような場合にどうなるかを 確かめて， sscanf関数の戻り値で 完全にエラー処理を行うことができないことを説明してください．
+
+    「123DE」
+    「AB34E」
+    「ABC45」
+    「12.45」 
+
+まず，設定文字列それぞれに対する pop2000,pop2050,ch_sscanfの値を次の表に示して下さい．
+設定文字列	pop2000	pop2050	ch_sscanf
+123DE	　	　	　
+AB34E	　	　	　
+ABC45	　	　	　
+12.45	　	　	　
+次に，この表からsscanf関数の挙動を理解した上で， sscanf関数の戻り値で 完全にエラー処理を行うことができないことを説明してください．
+
+[解答]
+設定文字列	pop2000	pop2050	ch_sscanf
+123DE       123     22260   6
+AB34E       16928   22260   5
+ABC45       16928   22260   5
+12.45       12      22260   6
+
+このプログラムは、sscanf関数の戻り値を変数ch_sscanfに代入し、正しく読み取れた項目数を確認している。正しく一行すべてを読み込むことができた場合はch_sscanf=7となるが、書式に合わないデータが含まれると、その直前までの項目数が返される。
+例えば、「AB34E」や「ABC45」のように先頭から%dに合わない文字列が含まれるとch_sscanf=5となり、pop2000とpop2050は前の行の値となる。
+一方、「123DE」や「12.45」のように先頭が%dにあっていて部分的に数値として読める場合はch_sscanf=6となり、pop2050は前の行の値だが、pop2000には一部の値が代入される。
+このように、sscanfの戻り地だけでは部分的な誤入力を検出できず、完全なエラー処理を行うことができないことがわかる。
+
+[03-6]
+sscanf関数の戻り値では 完全にエラー処理を行うことができないことをより深く理解するために， 次のプログラムの動作を説明してください．
+file_fgets_sscanf3.c
+
+#include<stdio.h>
+#include<stdlib.h>
+
+#define BUF_SIZE	1024
+
+int main(void){
+  FILE *fp;
+  int data_i;
+  double data_d;
+  char data_s[BUF_SIZE];
+  char buf[BUF_SIZE];
+  char *ch_fgets;
+  int ch_sscanf;
+
+  fp=fopen("for_report6-2.txt", "r");
+  if(fp==NULL){
+    printf("Can't Open File\n");
+    exit(1);
+  }
+  while(1){
+    ch_fgets=fgets(buf, BUF_SIZE, fp);
+    if(ch_fgets==NULL){
+      break;
+    }
+    ch_sscanf=sscanf(buf, "%d%lf%s", 
+		     &data_i, &data_d, data_s);
+    printf("ch_sscanf:%d\tdata_i:%d\tdata_d:%f\tdata_s:%s\n",
+	   ch_sscanf, data_i, data_d, data_s);
+  }
+  fclose(fp);
+  return 0;
+}
+
+for_report6-2.txt
+
+1	2.3	efghi
+1	2	efghi
+1	2.c	efghi
+1a	2.3	efghi
+1.2	2.3	efghi
+
+[解答]
+このプログラムは、sscanf関数を用いて文字列から整数・小数・文字列の3つのデータを読み取るもの。
+実際に「for_report6-2.txt」を用いて実行すると、次のような動作になる。
+1行目では、すべて正しく読み取られch_sscanf=3となる。
+2行目も同様にすべて正しく読み取られdata_dには2.000000が格納されch_sscanf=3となる。
+3行目では、小数の部分が「2.c」となっており、sscanfは「2.」を少数「c」を文字列として読み込む。その結果、data_d=2.000000、data_s=c、ch_sscanf=3となる。
+4行目では、整数の部分が「1a」となっており、「a」を数値として認識できないため、%dだけが成功し、ch_sscanf=1となる。このときdata_dやdata_sは前の行の値となる。
+5行目では、整数に「1」が読み取られ、小数に「.2」が読み取られる。その次の「2.3」は文字列として読み込まれる。その結果、data_i=1、data_d=0.2、data_s=2.3、ch_sscanf=3となる。
+このように、入力データの書式によってsscanfの動作や戻り値、各変数への代入結果が異なることが確認できた。
+
+[03-7]
+sscanf関数を用いて 整数，小数，文字列を読み込もうとして誤ったデータを読み込んだ場合の動作を まとめ，次の空欄を埋める形で解答して下さい．
+整数を読み込むべきときに小数を読み込もうとすると， (空欄A)．
+整数を読み込むべきときに文字列を読み込もうとすると， (空欄B)．
+小数を読み込むべきときに整数を読み込もうとすると， (空欄C)．
+小数を読み込むべきときに文字列を読み込もうとすると， (空欄D)．
+文字列を読み込むべきときに整数もしくは小数を読み込もうとすると， (空欄E)．
+
+[解答]
+A：整数部分だけ読み取られる
+B：読み取ることができない
+C：正しく読み取られる
+D：読み取ることができない
+E：文字列として正しく読み取られる
+
+------------------------------
+AF24025 木口颯人

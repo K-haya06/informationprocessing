@@ -1,0 +1,296 @@
+情報処理1レポート(09)(12月8日出題)
+
+AF24025 木口颯人
+
+[09-1]
+complex1.cにおいて、 xとyの値を変えて (xとyのデータメンバを変えて) 加算結果が正しいことを確認してください。
+
+[解答]
+以下にソースプログラムreport09-1.cを示す。
+===ここからreport09-1.c===
+#include<stdio.h>
+struct Complex{
+  double Re, Im;
+};
+
+struct Complex make_Complex(double re, double im);
+void print_Complex(struct Complex arg);
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs);
+
+int main(void){
+  struct Complex x=make_Complex(5.0, -2.0), y=make_Complex(1.5, 4.5), z;
+  z=add_Complex(x, y);
+  printf("z=");
+  print_Complex(z);
+  printf("\n");
+  return 0;
+}
+
+struct Complex make_Complex(double re, double im){
+  struct Complex result;
+  result.Re=re;
+  result.Im=im;
+  return result;
+}
+
+void print_Complex(struct Complex arg){
+  printf("(%.3e)+(%.3e)j", arg.Re, arg.Im);
+  return;
+}
+
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re+rhs.Re;
+  result.Im=lhs.Im+rhs.Im;
+  return result;
+}
+===ここまでreport09-1.c===
+
+次にreport09-1.cの実行結果を示す。
+===ここから実行結果===
+z=(6.500e+00)+(2.500e+00)j
+===ここまで実行結果===
+
+[09-2]
+関数add_complexを真似て 減算を行う関数を作成して使ってみてください。 (add_complexの宣言や定義を残しておいてください。) 
+
+[解答]
+以下にソースプログラムreport09-2.cを示す。
+===ここからreport09-2.c===
+#include<stdio.h>
+struct Complex{
+  double Re, Im;
+};
+
+struct Complex make_Complex(double re, double im);
+void print_Complex(struct Complex arg);
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs);
+
+int main(void){
+  struct Complex x=make_Complex(2.0, 3.1), y=make_Complex(-1.2, 3.4), z;
+  z=add_Complex(x, y);
+  printf("x+y=");
+  print_Complex(z);
+  printf("\n");
+  
+  struct Complex s;
+  s=sub_Complex(x, y);
+  printf("x-y=");
+  print_Complex(s);
+  printf("\n");
+
+  return 0;
+}
+
+struct Complex make_Complex(double re, double im){
+  struct Complex result;
+  result.Re=re;
+  result.Im=im;
+  return result;
+}
+
+void print_Complex(struct Complex arg){
+  printf("(%.3e)+(%.3e)j", arg.Re, arg.Im);
+  return;
+}
+
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re+rhs.Re;
+  result.Im=lhs.Im+rhs.Im;
+  return result;
+}
+
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re-rhs.Re;
+  result.Im=lhs.Im-rhs.Im;
+  return result;
+}
+===ここまでreport09-02.c===
+
+次にreport09-2.cの実行結果を示す。
+===ここから実行結果===
+x+y=(8.000e-01)+(6.500e+00)j
+x-y=(3.200e+00)+(-3.000e-01)j
+===ここまで実行結果===
+
+[09-3]
+関数add_complexを真似て 乗算、除算を行う関数を作成して使ってみてください。 (add_complexや減算する関数の宣言や定義を残しておいてください。) 
+
+[解答]
+以下にソースプログラムreport09-3.cを示す。
+===ここからreport09-3.c===
+#include<stdio.h>
+struct Complex{
+  double Re, Im;
+};
+
+struct Complex make_Complex(double re, double im);
+void print_Complex(struct Complex arg);
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex mul_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex div_Complex(struct Complex lhs, struct Complex rhs);
+
+int main(void){
+  struct Complex x=make_Complex(2.0, 3.1), y=make_Complex(-1.2, 3.4), z;
+  z=add_Complex(x, y);
+  printf("x+y=");
+  print_Complex(z);
+  printf("\n");
+  
+  struct Complex s;
+  s=sub_Complex(x, y);
+  printf("x-y=");
+  print_Complex(s);
+  printf("\n");
+
+  struct Complex m;
+  m=mul_Complex(x, y);
+  printf("x*y=");
+  print_Complex(m);
+  printf("\n");
+
+  struct Complex d;
+  d=div_Complex(x, y);
+  printf("x/y=");
+  print_Complex(d);
+  printf("\n");
+
+  return 0;
+}
+
+struct Complex make_Complex(double re, double im){
+  struct Complex result;
+  result.Re=re;
+  result.Im=im;
+  return result;
+}
+
+void print_Complex(struct Complex arg){
+  printf("(%.3e)+(%.3e)j", arg.Re, arg.Im);
+  return;
+}
+
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re+rhs.Re;
+  result.Im=lhs.Im+rhs.Im;
+  return result;
+}
+
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re-rhs.Re;
+  result.Im=lhs.Im-rhs.Im;
+  return result;
+}
+
+struct Complex mul_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re*rhs.Re-lhs.Im*rhs.Im;
+  result.Im=lhs.Re*rhs.Im+lhs.Im+rhs.Re;
+  return result;
+}
+
+struct Complex div_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  double denominator = rhs.Re*rhs.Re+rhs.Im+rhs.Im;
+  result.Re=(lhs.Re*rhs.Re+lhs.Im*rhs.Im)/denominator;
+  result.Im=(lhs.Im*rhs.Re-lhs.Re*rhs.Im)/denominator;
+  return result;
+}
+===ここまでreport09-3.c===
+
+次にreport09-3.cの実行結果を示す。
+===ここから実行結果===
+x+y=(8.000e-01)+(6.500e+00)j
+x-y=(3.200e+00)+(-3.000e-01)j
+x*y=(-1.294e+01)+(8.700e+00)j
+x/y=(9.879e-01)+(-1.277e+00)j
+===ここまで実行結果===
+
+[09-4]
+複素数値x,y,z,uを適当な値に設定した上で、 混合演算x-y/x+z*uを行ってみてください。 ただし、関数を新しく作成するのでなく、 問3までで作成した関数の呼び出し方を工夫することになります。 
+
+[解答]
+以下にソースプログラムreport09-4.cを示す。
+===ここからreport09-4.c===
+#include<stdio.h>
+struct Complex{
+  double Re, Im;
+};
+
+struct Complex make_Complex(double re, double im);
+void print_Complex(struct Complex arg);
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex mul_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex div_Complex(struct Complex lhs, struct Complex rhs);
+
+int main(void){
+  struct Complex x=make_Complex(2.0, 3.1), y=make_Complex(-1.2, 3.4), z=make_Complex(5.5, -2.4), u=make_Complex(-3.0, 0.5);
+  
+  struct Complex s1, s2, s3, s4;
+  s1=div_Complex(y, x); // y/x
+  s2=mul_Complex(z, u); // z*u
+  s3=sub_Complex(x, s1); // x-(y/x)
+  s4=add_Complex(s3, s2); // x-y/x+z*u
+  printf("x-y/x+z*u=");
+  print_Complex(s4);
+  printf("\n");
+  
+  return 0;
+}
+
+struct Complex make_Complex(double re, double im){
+  struct Complex result;
+  result.Re=re;
+  result.Im=im;
+  return result;
+}
+
+void print_Complex(struct Complex arg){
+  printf("(%.3e)+(%.3e)j", arg.Re, arg.Im);
+  return;
+}
+
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re+rhs.Re;
+  result.Im=lhs.Im+rhs.Im;
+  return result;
+}
+
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re-rhs.Re;
+  result.Im=lhs.Im-rhs.Im;
+  return result;
+}
+
+struct Complex mul_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re*rhs.Re-lhs.Im*rhs.Im;
+  result.Im=lhs.Re*rhs.Im+lhs.Im+rhs.Re;
+  return result;
+}
+
+struct Complex div_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  double denominator = rhs.Re*rhs.Re+rhs.Im+rhs.Im;
+  result.Re=(lhs.Re*rhs.Re+lhs.Im*rhs.Im)/denominator;
+  result.Im=(lhs.Im*rhs.Re-lhs.Re*rhs.Im)/denominator;
+  return result;
+}
+===ここまでreport09-4.c===
+
+次にreport09-4.cの実行結果を示す。
+===ここから実行結果===
+x-y/x+z*u=(-1.410e+01)+(-5.814e-01)j
+===ここまで実行結果===
+
+------------------------------
+AF24025 木口颯人

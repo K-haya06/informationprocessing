@@ -1,0 +1,645 @@
+情報処理1レポート(08)(12月1日出題)
+
+AF24025 木口颯人
+
+[08-1]
+以下のプログラムstruct.cのmain関数内で宣言されている 配列info4の要素数を2つ以上増やして名前を設定し、 実行結果を確認してください。
+struct.c
+#include<stdio.h>
+
+/* 構造体Students型の定義の始まり */
+struct Students{
+  char *name;
+  double exam;
+  int absence;
+};
+/* 構造体Students型の定義の終わり */
+
+int main(void){
+  int StudentsNumber=3, i;
+  /* 構造体Students型を3個要素に持つ配列info4の宣言↓ */
+  struct Students info4[3];	
+
+  /* 構造体Students型配列info4の各要素のメンバnameに代入の始まり */
+  info4[0].name="Meg Ryan";
+  info4[1].name="Julia Roberts";
+  info4[2].name="Gwyneth Partrow";
+  /* 構造体Students型配列info4の各要素のメンバnameに代入の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバexamに標準入力の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Examination Points(double) for %s\n",
+	   info4[i].name);
+    scanf("%lf", &(info4[i].exam));
+  }
+  /* 構造体Students型配列info4の各要素のメンバexamに標準入力の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバabsenceに標準入力の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Absence Times(int) for %s\n", info4[i].name);
+    scanf("%d", &(info4[i].absence));
+  }
+  /* 構造体Students型配列info4の各要素のメンバabsenceに標準入力の終わり */
+
+  /* 構造体Students型配列info4の各要素の総合点を標準出力の始まり */
+  printf("Total Points are:\n");
+  for(i=0;i<StudentsNumber;i++){
+    printf("%s: %f\n", info4[i].name, info4[i].exam-10.0*(double)info4[i].absence);
+  }
+  /* 構造体Students型配列info4の各要素の総合点を標準出力の終わり */
+
+  return 0;
+}
+
+[解答]
+以下にソースコードreport08-1.cを示す。
+
+===ここからreport08-1.c===
+#include<stdio.h>
+
+/* 構造体Students型の定義の始まり */
+struct Students{
+  char *name;
+  double exam;
+  int absence;
+};
+/* 構造体Students型の定義の終わり */
+
+int main(void){
+  int StudentsNumber=5, i;
+  /* 構造体Students型を3個要素に持つ配列info4の宣言↓ */
+  struct Students info4[5];	
+
+  /* 構造体Students型配列info4の各要素のメンバnameに代入の始まり */
+  info4[0].name="Meg Ryan";
+  info4[1].name="Julia Roberts";
+  info4[2].name="Gwyneth Partrow";
+  info4[3].name="Shohei Otani";
+  info4[4].name="Yukichi Fukuzawa";
+  /* 構造体Students型配列info4の各要素のメンバnameに代入の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバexamに標準入力の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Examination Points(double) for %s\n",
+	   info4[i].name);
+    scanf("%lf", &(info4[i].exam));
+  }
+  /* 構造体Students型配列info4の各要素のメンバexamに標準入力の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバabsenceに標準入力の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Absence Times(int) for %s\n", info4[i].name);
+    scanf("%d", &(info4[i].absence));
+  }
+  /* 構造体Students型配列info4の各要素のメンバabsenceに標準入力の終わり */
+
+  /* 構造体Students型配列info4の各要素の総合点を標準出力の始まり */
+  printf("Total Points are:\n");
+  for(i=0;i<StudentsNumber;i++){
+    printf("%s: %f\n", info4[i].name, info4[i].exam-10.0*(double)info4[i].absence);
+  }
+  /* 構造体Students型配列info4の各要素の総合点を標準出力の終わり */
+
+  return 0;
+}
+===ここまでreport08-1.c===
+
+以下に実行結果を示す
+===ここから実行結果===
+Input the Examination Points(double) for Meg Ryan
+76.6
+Input the Examination Points(double) for Julia Roberts
+63.2
+Input the Examination Points(double) for Gwyneth Partrow
+56.8
+Input the Examination Points(double) for Shohei Otani
+89.2
+Input the Examination Points(double) for Yukichi Fukuzawa
+67.5
+Input the Absence Times(int) for Meg Ryan
+1
+Input the Absence Times(int) for Julia Roberts
+3
+Input the Absence Times(int) for Gwyneth Partrow
+2
+Input the Absence Times(int) for Shohei Otani
+1
+Input the Absence Times(int) for Yukichi Fukuzawa
+4
+Total Points are:
+Meg Ryan: 66.600000
+Julia Roberts: 33.200000
+Gwyneth Partrow: 36.800000
+Shohei Otani: 79.200000
+Yukichi Fukuzawa: 27.500000
+===ここまで実行結果===
+
+[08-2]
+上のプログラムstruct.cの構造体struct Students のデータメンバを2つ以上増やして、 それらのメンバをscanf入力するプログラムを追加して、 実行確認してください。 
+
+[解答]
+以下にソースコードreport08-2.cを示す。
+===ここからreport08-2.c===
+#include<stdio.h>
+
+/* 構造体Students型の定義の始まり */
+struct Students{
+  char *name;
+  double exam;
+  int absence;
+  char number[6];
+  int age;
+};
+/* 構造体Students型の定義の終わり */
+
+int main(void){
+  int StudentsNumber=3, i;
+  /* 構造体Students型を3個要素に持つ配列info4の宣言↓ */
+  struct Students info4[3];	
+
+  /* 構造体Students型配列info4の各要素のメンバnameに代入の始まり */
+  info4[0].name="Meg Ryan";
+  info4[1].name="Julia Roberts";
+  info4[2].name="Gwyneth Partrow";
+  /* 構造体Students型配列info4の各要素のメンバnameに代入の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバexamに標準入力の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Examination Points(double) for %s\n", info4[i].name);
+    scanf("%lf", &(info4[i].exam));
+  }
+  /* 構造体Students型配列info4の各要素のメンバexamに標準入力の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバabsenceに標準入力の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Absence Times(int) for %s\n", info4[i].name);
+    scanf("%d", &(info4[i].absence));
+  }
+  /* 構造体Students型配列info4の各要素のメンバabsenceに標準入力の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバnumberに代入の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the Student ID Number(char) for %s\n", info4[i].name);
+    scanf("%s", info4[i].number);
+  }
+  /* 構造体Students型配列info4の各要素のメンバnumberに代入の終わり */
+
+  /* 構造体Students型配列info4の各要素のメンバageに代入の始まり */
+  for(i=0;i<StudentsNumber;i++){
+    printf("Input the age(int) for %s\n", info4[i].name);
+    scanf("%d", &(info4[i].age));
+  }
+  /* 構造体Students型配列info4の各要素のメンバageに代入の始まり */
+
+  /* 構造体Students型配列info4の各要素の総合点を標準出力の始まり */
+  printf("Total Points are:\n");
+  for(i=0;i<StudentsNumber;i++){
+    printf("%s（%s, %d歳）: %f\n", info4[i].name, info4[i].number, info4[i].age, info4[i].exam-10.0*(double)info4[i].absence);
+  }
+  /* 構造体Students型配列info4の各要素の総合点を標準出力の終わり */
+
+  return 0;
+}
+===ここまでreport08-2.c===
+
+以下に実行結果を示す。
+===ここから実行結果===
+Input the Examination Points(double) for Meg Ryan
+68.4
+Input the Examination Points(double) for Julia Roberts
+73.2
+Input the Examination Points(double) for Gwyneth Partrow
+81.2
+Input the Absence Times(int) for Meg Ryan
+0
+Input the Absence Times(int) for Julia Roberts
+2
+Input the Absence Times(int) for Gwyneth Partrow
+1
+Input the Student ID Number(char) for Meg Ryan
+AA00123
+Input the Student ID Number(char) for Julia Roberts
+AB00012
+Input the Student ID Number(char) for Gwyneth Partrow
+AC00001
+Input the age(int) for Meg Ryan
+19
+Input the age(int) for Julia Roberts
+20
+Input the age(int) for Gwyneth Partrow
+21
+Total Points are:
+Meg Ryan（AA00123, 19歳）: 68.400000
+Julia Roberts（AB00012, 20歳）: 53.200000
+Gwyneth Partrow（AC00001, 21歳）: 71.200000
+===
+
+[08-3]
+鉛筆の硬度(整数)、メーカ(char型16個の要素を持つ配列)、 型番(char型16個の要素を持つ配列)、 単価を保持する構造体を定義して、 2,3種類の鉛筆の各情報をscanf入力して 画面出力するプログラムを作成してください。 ただし、プログラム実行時にメーカ、型番の入力については 14文字以内に抑えてください。
+
+[解答]
+以下にソースコードreport08-3.cを示す。
+===ここからreport08-3.c===
+#include<stdio.h>
+
+struct Pencil{
+    int hardness;
+    char maker[16];
+    char model[16];
+    double price;
+};
+
+int main(void){
+  int n=3, i;
+  struct Pencil info[3];
+
+  for(i=0;i<n;i++){
+    printf("%dつ目の鉛筆の硬度を入力してください。：", i+1);
+    scanf("%d", &(info[i].hardness));
+  }
+
+  for(i=0;i<n;i++){
+    printf("%dつ目の鉛筆のメーカを入力してください。：", i+1);
+    scanf("%s", info[i].maker);
+  }
+  
+  for(i=0;i<n;i++){
+    printf("%dつ目の鉛筆の型番を入力してください。：", i+1);
+    scanf("%s", info[i].model);
+  }
+
+  for(i=0;i<n;i++){
+    printf("%dつ目の鉛筆の単価を入力してください。：", i+1);
+    scanf("%lf", &(info[i].price));
+  }
+  
+  printf("入力された鉛筆の情報は\n");
+  for(i=0;i<n;i++){
+    printf("%d本目: 硬度=%d, メーカ=%s, 型番=%s, 単価=%lf\n", i+1, info[i].hardness, info[i].maker, info[i].model, info[i].price);
+  }
+
+  return 0;
+}
+===ここまでreport08-3.c===
+
+以下に実行結果を示す。
+===ここから実行結果===
+1つ目の鉛筆の硬度を入力してください。：2
+2つ目の鉛筆の硬度を入力してください。：4
+3つ目の鉛筆の硬度を入力してください。：6
+1つ目の鉛筆のメーカを入力してください。：MITSUBISHI
+2つ目の鉛筆のメーカを入力してください。：TOMBOW
+3つ目の鉛筆のメーカを入力してください。：STAEDLER
+1つ目の鉛筆の型番を入力してください。：U2B
+2つ目の鉛筆の型番を入力してください。：MONO-4B
+3つ目の鉛筆の型番を入力してください。：100-6BVE
+1つ目の鉛筆の単価を入力してください。：110
+2つ目の鉛筆の単価を入力してください。：110
+3つ目の鉛筆の単価を入力してください。：187
+入力された鉛筆の情報は
+1本目: 硬度=2, メーカ=MITSUBISHI, 型番=U2B, 単価=110.000000
+2本目: 硬度=4, メーカ=TOMBOW, 型番=MONO-4B, 単価=110.000000
+3本目: 硬度=6, メーカ=STAEDLER, 型番=100-6BVE, 単価=187.000000
+===ここまで実行結果===
+
+[08-4]
+レポート課題07で作成したプログラムについて， Windows開発環境で用いられている 次のWAVEFORMATEXを用いて書き換えて下さい．
+struct WAVEFORMATEX{
+  unsigned short      wFormatTag;         // FmtId
+  unsigned short      nChannels;          // Channel
+  unsigned int      nSamplesPerSec;     // SamplingRate
+  unsigned int      nAvgBytesPerSec;    // DataVelocity
+  unsigned short      nBlockAlign;        // BlockSize
+  unsigned short      wBitsPerSample;     // Bps
+  unsigned short      cbSize;             // extra information
+};
+ここで，WAVEFORMATEXにはレポート課題07では不要な cbSizeデータメンバがあることに注意して下さい．
+
+[解答]
+以下にソースコードreport08-4.cを示す。
+
+===ここからreport08-4.c===
+#include<stdio.h>
+#include<limits.h>
+#include<math.h>
+#include<stdlib.h>
+#include<string.h>
+
+struct WAVEFORMATEX{
+  unsigned short      wFormatTag;         // FmtId
+  unsigned short      nChannels;          // Channel
+  unsigned int      nSamplesPerSec;     // SamplingRate
+  unsigned int      nAvgBytesPerSec;    // DataVelocity
+  unsigned short      nBlockAlign;        // BlockSize
+  unsigned short      wBitsPerSample;     // Bps
+  unsigned short      cbSize;             // extra information
+};
+
+int main(void){
+  FILE *fp;
+  char s_riff[5];
+  char s_wave[5];
+  int WholeSize;
+  char s_fmt[5];
+  int FmtChunkSize;
+
+  struct WAVEFORMATEX fmt;
+
+  char s_data[5];
+  int DataChunkSize;
+  short *wave;
+  int i, chk;
+
+  /***入力ファイルのオープン***/
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec.wav", "rb");
+  if(fp==NULL){
+    printf("Cannot open File for input\n");
+    exit(1);
+  }
+
+  /***↓s_riffへの入力***/
+  chk=fread(s_riff, sizeof(s_riff[0]), sizeof(s_riff)/sizeof(s_riff[0])-1, fp);
+  if(chk<(int)sizeof(s_riff)/sizeof(s_riff[0])-1){
+    printf("Read Error for s_riff\n");
+    exit(1);
+  }
+  /***↓s_riffの末尾要素に終端文字の設定***/
+  s_riff[sizeof(s_riff)/sizeof(s_riff[0])-1]='\0';
+  /***↓s_riffと"RIFF"が一致しなければプログラム終了***/
+  if(strcmp(s_riff, "RIFF")!=0){
+    printf("Not \"RIFF\" but %s\n", s_riff);
+    exit(1);
+  }
+
+  /***↓WholeSizeへの入力***/
+  chk=fread(&WholeSize, sizeof(WholeSize), 1, fp);
+  if(chk<1){
+    printf("Write Error for WholeSize\n");
+    exit(1);
+  }
+
+  /***↓s_waveへの入力***/
+  chk=fread(s_wave, sizeof(s_wave[0]), sizeof(s_wave)/sizeof(s_wave[0])-1, fp);
+  if(chk<(int)sizeof(s_wave)/sizeof(s_wave[0])-1){
+    printf("Read Error for s_wave\n");
+    exit(1);
+  }
+  /***↓s_waveの末尾要素に終端文字の設定***/
+  s_wave[sizeof(s_wave)/sizeof(s_wave[0])-1]='\0';
+  /***↓s_waveと"WAVE"が一致しなければプログラム終了***/
+  if(strcmp(s_wave, "WAVE")!=0){
+    printf("Not \"WAVE\" but %s\n", s_wave);
+    exit(1);
+  }
+
+  /***ここからfmtチャンクの入力***/
+	
+  /***↓s_fmtへの入力***/
+  chk=fread(s_fmt, sizeof(s_fmt[0]), sizeof(s_fmt)/sizeof(s_fmt[0])-1, fp);
+  if(chk<(int)sizeof(s_fmt)/sizeof(s_fmt[0])-1){
+    printf("Read Error for s_fmt\n");
+    exit(1);
+  }
+  /***↓s_fmtの末尾要素に終端文字の設定***/
+  s_fmt[sizeof(s_fmt)/sizeof(s_fmt[0])-1]='\0';
+  /***↓s_fmtと"fmt "が一致しなければプログラム終了***/
+  if(strcmp(s_fmt, "fmt ")!=0){
+    printf("Not \"fmt \" but %s\n", s_fmt);
+    exit(1);
+  }
+	
+  /***↓FmtChunkSizeへの入力***/
+  chk=fread(&FmtChunkSize, sizeof(FmtChunkSize), 1, fp);
+  if(chk<1){
+    printf("Write Error for FmtChunkSize\n");
+    exit(1);
+  }
+  /***↓FmtChunkSizeが適切でなければプログラム終了***/
+  if(FmtChunkSize!=sizeof(fmt)-4){
+    printf("FmtChunkSize is not %ld but %d\n", sizeof(fmt)-4, FmtChunkSize);
+    exit(1);
+  }
+
+  /*** fmtへ各値の入力 ***/
+  chk=fread(&fmt, sizeof(fmt)-4, 1, fp);
+  if(chk<1){
+    printf("Read Error for fmt");
+    exit(1);
+  }
+  /***↓FmtIdが適切でなければプログラム終了***/
+  if(fmt.wFormatTag!=1){
+    printf("FmtId is not 1 but %d\n", fmt.wFormatTag);
+    exit(1);
+  }
+  /***↓Channelが適切でなければプログラム終了***/
+  if(fmt.nChannels!=1){
+    printf("Channel is not 1 but %d\n", fmt.nChannels);
+    exit(1);
+  }
+  /***↓Bpsが16でなければプログラム終了***/
+  if(fmt.wBitsPerSample!=16){
+    printf("Bps is not 16 but %d\n", fmt.wBitsPerSample);
+    exit(1);
+  }
+  /***↓DataVelocityが適切でなければプログラム終了***/
+  if(fmt.nAvgBytesPerSec!=fmt.nSamplesPerSec*fmt.wBitsPerSample/8*fmt.nChannels){
+    printf("DataVeclocity Unmatched\n DataVelocity:%d, SamplingRate:%d, Bps:%d, Channel:%d\n",
+	   fmt.nAvgBytesPerSec, fmt.nSamplesPerSec, fmt.wBitsPerSample, fmt.nChannels);
+    exit(1);
+  }
+  /***↓BlockSizeが適切でなければプログラム終了***/
+  if(fmt.nBlockAlign!=fmt.wBitsPerSample/8*fmt.nChannels){
+    printf("BlockSize Unmatched\n BlockSize:%d, Bps:%d, Channel:%d\n",
+	   fmt.nBlockAlign, fmt.wBitsPerSample, fmt.nChannels);
+    exit(1);
+  }
+
+  /***ここまでfmtチャンクの入力***/
+
+  /***ここからdataチャンクの入力***/
+
+  /***↓s_dataへの入力***/
+  chk=fread(s_data, sizeof(s_data[0]), sizeof(s_data)/sizeof(s_data[0])-1, fp);
+  if(chk<(int)sizeof(s_data)/sizeof(s_data[0])-1){
+    printf("Read Error for s_data\n");
+    exit(1);
+  }
+  /***↓s_dataの末尾要素に終端文字の設定***/
+  s_data[sizeof(s_data)/sizeof(s_data[0])-1]='\0';
+  /***↓s_dataと"data"が一致しなければプログラム終了***/
+  if(strcmp(s_data, "data")!=0){
+    printf("Not \"data\" but %s\n", s_data);
+    exit(1);
+  }
+  /***↓DataChunkSizeへの入力***/
+  chk=fread(&DataChunkSize, sizeof(DataChunkSize), 1, fp);
+  if(chk<1){
+    printf("Write Error for DataChunkSize\n");
+    exit(1);
+  }
+  /***↓WholeSizeが適切でなければプログラムの終了***/
+  if(WholeSize!=strlen("WAVE")
+     +strlen("fmt ")
+     +sizeof(FmtChunkSize)
+     +FmtChunkSize
+     +strlen("data")
+     +sizeof(DataChunkSize)
+     +DataChunkSize){
+    printf("WholeSize Unmatced\n WholeSize:%d, FmtChunkSize:%d, DataChunkSize:%d\n",
+	   WholeSize, FmtChunkSize, DataChunkSize);
+    exit(1);
+  }
+
+  /***↓waveの領域確保***/
+  wave=(short *)malloc(sizeof(short)*DataChunkSize/sizeof(short));
+  if(wave==NULL){
+    printf("Out of Memory\n");
+    exit(1);
+  }
+
+  /***↓waveへの入力***/
+  chk=fread(wave, sizeof(wave[0]), DataChunkSize/sizeof(wave[0]), fp);
+  if(chk<DataChunkSize/sizeof(wave[0])){
+    printf("Read Error for wave[%d]\n", chk);
+    free(wave);
+    exit(1);
+  }
+
+  /***ここまでdataチャンクのファイル出力***/
+  /***↑ファイル入力の終了***/
+  fclose(fp);
+
+  /***波形データの加工***/
+  for(i=0;i<DataChunkSize/sizeof(wave[0]);i++){
+    wave[i]=(short)(((double)wave[i])*
+		    (1.0-i/(((double)(DataChunkSize/sizeof(wave[0])))-1.0))
+		    );
+  }
+
+  /***出力ファイルのオープン***/
+  fp=fopen("pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wav", "wb");
+  if(fp==NULL){
+    printf("Cannot open File for output\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓"RIFF"のファイル出力***/
+  chk=fwrite(s_riff, sizeof(s_riff[0]), strlen(s_riff), fp);
+  if(chk<strlen(s_riff)){
+    printf("Write Error for s_riff\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓WholeSizeのファイル出力***/
+  chk=fwrite(&WholeSize, sizeof(WholeSize), 1, fp);
+  if(chk<1){
+    printf("Write Error for WholeSize\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓"WAVE"のファイル出力***/
+  chk=fwrite(s_wave, sizeof(s_wave[0]), strlen(s_wave), fp);
+  if(chk<strlen(s_wave)){
+    printf("Write Error for s_wave\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***ここからfmtチャンクのファイル出力***/
+	
+  /***↓"fmt "のファイル出力***/
+  chk=fwrite(s_fmt, sizeof(s_fmt[0]), strlen(s_fmt), fp);
+  if(chk<strlen(s_fmt)){
+    printf("Write Error for s_fmt\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓fmtチャンクサイズFmtChunkSizeのファイル出力***/
+  chk=fwrite(&FmtChunkSize, sizeof(FmtChunkSize), 1, fp);
+  if(chk<1){
+    printf("Write Error for FmtChunkSize\n");
+    free(wave);
+    exit(1);
+  }
+
+  /*** fmtの各値のファイル出力 ***/
+  chk=fwrite(&fmt, sizeof(fmt)-4, 1, fp);
+  if(chk<1){
+    printf("Write Error for fmt");
+    exit(1);
+  }
+
+  /***ここまでfmtチャンクのファイル出力***/
+
+  /***ここからdataチャンクのファイル出力***/
+	
+  /***↓"data"のファイル出力***/
+  chk=fwrite(s_data, sizeof(s_data[0]), strlen(s_data), fp);
+  if(chk<strlen(s_data)){
+    printf("Write Error for s_data\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓dataチャンクサイズDataChunkSizeのファイル出力***/
+  chk=fwrite(&DataChunkSize, sizeof(DataChunkSize), 1, fp);
+  if(chk<1){
+    printf("Write Error for DataChunkSize\n");
+    free(wave);
+    exit(1);
+  }
+
+  /***↓波形データwaveのファイル出力***/
+  chk=fwrite(wave, sizeof(wave[0]), DataChunkSize/sizeof(wave[0]), fp);
+  if(chk<DataChunkSize/sizeof(wave[0])){
+    printf("Write Error for wave[%d]\n", i);
+    free(wave);
+    exit(1);
+  }
+
+  /***ここまでdataチャンクのファイル出力***/
+  fclose(fp);
+  free(wave);
+
+  return 0;
+}
+===ここまでreport08-4.c===
+作成したファイルは線形減衰する音声ファイルだと確認できた。以下に音声出力時の端末のログを示す。
+===ここからログ===
+sox:      SoX v14.4.2
+sox INFO formats: detected file format type `wav'
+
+Input File     : 'pcm-8000Hz-1c-2byte-1000Hz-2sec-decay.wav'
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+File Size      : 32.0k
+Bit Rate       : 128k
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+
+Output File    : 'default' (alsa)
+Channels       : 1
+Sample Rate    : 8000
+Precision      : 16-bit
+Duration       : 00:00:02.00 = 16000 samples ~ 150 CDDA sectors
+Sample Encoding: 16-bit Signed Integer PCM
+Endian Type    : little
+Reverse Nibbles: no
+Reverse Bits   : no
+
+sox INFO sox: effects chain: input         8000Hz  1 channels
+sox INFO sox: effects chain: output        8000Hz  1 channels
+In:0.00% 00:00:00.00 [00:00:02.00] Out:0     [      |      ]     In:100%  00:00:02.00 [00:00:00.00] Out:16.0k [!=====|=====!]        Clip:0    
+Done.
+===ここまでログ===
+------------------------------
+AF24025 木口颯人

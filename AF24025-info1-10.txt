@@ -1,0 +1,302 @@
+情報処理1レポート(10)(12月15日出題)
+
+AF24025 木口颯人
+
+[10-1]
+レポート課題09問4の解答(複素数構造体)について， 構造体を引数に取る関数を， 構造体へのポインタを引数に取るように書き換えてください．
+
+    作業時に，書き換える前のファイルを残しておいた方が いいと思います．
+    中間変数を使わずに混合演算(関数の入れ子呼び出し)が できないことを考察してください． 
+
+[解答]
+以下にソースプログラムreport10-1.cを示す。
+===ここからreport10-1.c===
+#include<stdio.h>
+struct Complex{
+  double Re, Im;
+};
+
+struct Complex make_Complex(double re, double im);
+void print_Complex(struct Complex* arg);
+struct Complex add_Complex(struct Complex* lhs, struct Complex* rhs);
+struct Complex sub_Complex(struct Complex* lhs, struct Complex* rhs);
+struct Complex mul_Complex(struct Complex* lhs, struct Complex* rhs);
+struct Complex div_Complex(struct Complex* lhs, struct Complex* rhs);
+
+int main(void){
+  struct Complex x=make_Complex(2.0, 3.1), y=make_Complex(-1.2, 3.4), z=make_Complex(5.5, -2.4), u=make_Complex(-3.0, 0.5);
+  
+  struct Complex s1, s2, s3, s4;
+  s1=div_Complex(&y, &x); // y/x
+  s2=mul_Complex(&z, &u); // z*u
+  s3=sub_Complex(&x, &s1); // x-(y/x)
+  s4=add_Complex(&s3, &s2); // x-y/x+z*u
+  printf("x-y/x+z*u=");
+  print_Complex(&s4);
+  printf("\n");
+  
+  return 0;
+}
+
+struct Complex make_Complex(double re, double im){
+  struct Complex result;
+  result.Re=re;
+  result.Im=im;
+  return result;
+}
+
+void print_Complex(struct Complex* arg){
+  printf("(%.3e)+(%.3e)j", arg->Re, arg->Im);
+  return;
+}
+
+struct Complex add_Complex(struct Complex* lhs, struct Complex* rhs){
+  struct Complex result;
+  result.Re=lhs->Re+rhs->Re;
+  result.Im=lhs->Im+rhs->Im;
+  return result;
+}
+
+struct Complex sub_Complex(struct Complex* lhs, struct Complex* rhs){
+  struct Complex result;
+  result.Re=lhs->Re-rhs->Re;
+  result.Im=lhs->Im-rhs->Im;
+  return result;
+}
+
+struct Complex mul_Complex(struct Complex* lhs, struct Complex* rhs){
+  struct Complex result;
+  result.Re=lhs->Re*rhs->Re-lhs->Im*rhs->Im;
+  result.Im=lhs->Re*rhs->Im+lhs->Im*rhs->Re;
+  return result;
+}
+
+struct Complex div_Complex(struct Complex* lhs, struct Complex* rhs){
+  struct Complex result;
+  double denominator = rhs->Re*rhs->Re+rhs->Im*rhs->Im;
+  result.Re=(lhs->Re*rhs->Re+lhs->Im*rhs->Im)/denominator;
+  result.Im=(lhs->Im*rhs->Re-lhs->Re*rhs->Im)/denominator;
+  return result;
+}
+===ここまでreport10-1.c===
+次に、report10-1.cの実行結果を示す。
+===ここから実行結果===
+x-y/x+z*u=(-1.390e+01)+(1.228e+01)j
+===ここまで実行結果===
+
+[10-2]
+レポート課題09問4の解答(複素数構造体)について， ヘッダファイル，関数定義ファイル，main関数のファイルの3つに 分割してコンパイル・実行できることを確認してください． このとき， 構造体もしくは構造体へのポインタ変数を引数に取る関数について， 構造体そのものを引数に取るようにしておいた方がいいと思います． 
+
+[解答]
+以下にソースプログラムreport10-2_complex.h, report10-2_complex.c, report10-2_main.cを示す。
+===ここからreport10-2_complex.h===
+#include<stdio.h>
+
+#ifndef __COMPLEX__
+#define __COMPLEX__
+
+struct Complex{
+  double Re, Im;
+};
+
+struct Complex make_Complex(double re, double im);
+void print_Complex(struct Complex arg);
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex mul_Complex(struct Complex lhs, struct Complex rhs);
+struct Complex div_Complex(struct Complex lhs, struct Complex rhs);
+
+#endif
+===ここまでreport10-2_complex.h===
+
+===ここからreport10-2_complex.c===
+#include<stdio.h>
+#include"report10-2_complex.h"
+
+struct Complex make_Complex(double re, double im){
+  struct Complex result;
+  result.Re=re;
+  result.Im=im;
+  return result;
+}
+
+void print_Complex(struct Complex arg){
+  printf("(%.3e)+(%.3e)j", arg.Re, arg.Im);
+  return;
+}
+
+struct Complex add_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re+rhs.Re;
+  result.Im=lhs.Im+rhs.Im;
+  return result;
+}
+
+struct Complex sub_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re-rhs.Re;
+  result.Im=lhs.Im-rhs.Im;
+  return result;
+}
+
+struct Complex mul_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  result.Re=lhs.Re*rhs.Re-lhs.Im*rhs.Im;
+  result.Im=lhs.Re*rhs.Im+lhs.Im*rhs.Re;
+  return result;
+}
+
+struct Complex div_Complex(struct Complex lhs, struct Complex rhs){
+  struct Complex result;
+  double denominator = rhs.Re*rhs.Re+rhs.Im*rhs.Im;
+  result.Re=(lhs.Re*rhs.Re+lhs.Im*rhs.Im)/denominator;
+  result.Im=(lhs.Im*rhs.Re-lhs.Re*rhs.Im)/denominator;
+  return result;
+}
+===ここまでreport10-2_complex.c===
+
+===ここからreport10-2_main.c===
+#include<stdio.h>
+#include"report10-2_complex.h"
+
+int main(void){
+  struct Complex x=make_Complex(2.0, 3.1), y=make_Complex(-1.2, 3.4), z=make_Complex(5.5, -2.4), u=make_Complex(-3.0, 0.5);
+  
+  struct Complex s1, s2, s3, s4;
+  s1=div_Complex(y, x); // y/x
+  s2=mul_Complex(z, u); // z*u
+  s3=sub_Complex(x, s1); // x-(y/x)
+  s4=add_Complex(s3, s2); // x-y/x+z*u
+  printf("x-y/x+z*u=");
+  print_Complex(s4);
+  printf("\n");
+  
+  return 0;
+}
+===ここまでreport10-2_main.c===
+
+次に、report10-2_complex.h, report10-2_complex.c, report10-2_main.cの実行結果を示す。
+===ここから実行結果===
+x-y/x+z*u=(-1.390e+01)+(1.228e+01)j
+===ここまで実行結果===
+
+[10-3]
+有理数を表す構造体を， 複素数構造体と同様に， ヘッダファイル，関数定義ファイル，main関数のファイルの3つに 分割して， 四則演算，構築，画面表示を行う関数を定義して main関数で使ってみてください． このとき， 構造体もしくは構造体へのポインタ変数を引数に取る関数について， 構造体そのものを引数に取るようにしておいた方がいいと思います． 約分はしなくてもかまいません．
+
+    有理数は分母・分子が整数として表されるので， 構造体のメンバはint型2つになる． メンバ名は例えば，numerator, denominatorとか bunshi, bunboとか．
+    構造体名は例えばFractionとかBunsuとか．
+    構築関数の引数の順に気を付けてください． 特に，定義する際の順と呼び出す際の順が同じであること に注意してください．
+    表示は例えば"(345)/(-456)"としてください． 
+
+[解答]
+以下にソースプログラムreport10-3_fraction.h, report10-3_fraction.c, report10-3_main.cを示す。
+===ここからreport10-3_fraction.h===
+#include<stdio.h>
+
+#ifndef __Fraction__
+#define __Fraction__
+
+struct Fraction{
+  int numerator, denominator;
+};
+
+struct Fraction make_Fraction(double num, double den);
+void print_Fraction(struct Fraction arg);
+struct Fraction add_Fraction(struct Fraction lhs, struct Fraction rhs);
+struct Fraction sub_Fraction(struct Fraction lhs, struct Fraction rhs);
+struct Fraction mul_Fraction(struct Fraction lhs, struct Fraction rhs);
+struct Fraction div_Fraction(struct Fraction lhs, struct Fraction rhs);
+
+#endif
+===ここまでreport10-3_fraction.h===
+
+===ここからreport10-3_fraction.c===
+#include<stdio.h>
+#include"report10-3_fraction.h"
+
+struct Fraction make_Fraction(double num, double den){
+  struct Fraction result;
+  result.numerator=num;
+  result.denominator=den;
+  return result;
+}
+
+void print_Fraction(struct Fraction arg){
+  printf("(%d)/(%d)", arg.numerator, arg.denominator);
+  return;
+}
+
+struct Fraction add_Fraction(struct Fraction lhs, struct Fraction rhs){
+  struct Fraction result;
+  result.numerator=lhs.numerator*rhs.denominator+rhs.numerator*lhs.denominator;
+  result.denominator=lhs.denominator*rhs.denominator;
+  return result;
+}
+
+struct Fraction sub_Fraction(struct Fraction lhs, struct Fraction rhs){
+  struct Fraction result;
+  result.numerator=lhs.numerator*rhs.denominator-rhs.numerator*lhs.denominator;
+  result.denominator=lhs.denominator*rhs.denominator;
+  return result;
+}
+
+struct Fraction mul_Fraction(struct Fraction lhs, struct Fraction rhs){
+  struct Fraction result;
+  result.numerator=lhs.numerator*rhs.numerator;
+  result.denominator=rhs.denominator*lhs.denominator;
+  return result;
+}
+
+struct Fraction div_Fraction(struct Fraction lhs, struct Fraction rhs){
+  struct Fraction result;
+  result.numerator=lhs.numerator*rhs.denominator;
+  result.denominator=lhs.denominator*lhs.numerator;
+  return result;
+}
+===ここまでreport10-3_fraction.c===
+
+===ここからreport10-3_main.c===
+#include<stdio.h>
+#include"report10-3_fraction.h"
+
+int main(void){
+  struct Fraction x=make_Fraction(28, 127), y=make_Fraction(-40, 302);
+
+  struct Fraction a;
+  a=add_Fraction(x, y);
+  printf("x+y=");
+  print_Fraction(a);
+  printf("\n");
+  
+  struct Fraction s;
+  s=sub_Fraction(x, y);
+  printf("x-y=");
+  print_Fraction(s);
+  printf("\n");
+
+  struct Fraction m;
+  m=mul_Fraction(x, y);
+  printf("x*y=");
+  print_Fraction(m);
+  printf("\n");
+
+  struct Fraction d;
+  d=div_Fraction(x, y);
+  printf("x/y=");
+  print_Fraction(d);
+  printf("\n");
+  
+  return 0;
+}
+===ここまでreport10-3_main.c===
+
+次に、report10-2_complex.h, report10-2_complex.c, report10-2_main.cの実行結果を示す。
+===ここから実行結果===
+x+y=(3376)/(38354)
+x-y=(13536)/(38354)
+x*y=(-1120)/(38354)
+x/y=(8456)/(3556)
+===ここまで実行結果===
+
+------------------------------
+AF24025 木口颯人

@@ -1,0 +1,424 @@
+情報処理1レポート(02)(10月13日出題)
+
+AF24025 木口颯人
+
+[02-1]
+file_fgets1.cを改訂して， 次のように， ASCIIのみで1行に1単語が書かれた入力テキストファイル内に対して， 特定の単語(がある行番号とその単語)を画面表示して下さい．
+
+    1. /usr/share/dict/wordsから，単語Japanを探す． 単語Japaneseなどに引っかかってはいけない．
+    2. freqword-linux.txtから，単語printfを探す． 単語fprintfなどに引っかかってはいけない． 
+
+ただし，fgets関数1回で必ず1行読み込むことができると仮定して下さい． (ヒント:適切な文字列関数を用いて下さい． また例えば，単語Japanを探す際に実際には， 文字列"Japan"を探してはいけません． 文字列"Japan"に一致する行は/usr/share/dict/words内にありません． 文字列"Japan"を含む行を探そうとすると 単語Japanを見付けることができますが， 単語Japanseも見付けてしまいます． ) 
+
+[解答]
+次にソースプログラムfile_fgets1-1.cを示す:
+
+===ここからfile_fgets1-1.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+#define BUF_SIZE	256
+
+int main(void){
+  FILE *fp;
+  const char *filename1="/usr/share/dict/words", *filename2="freqword-linux.txt";
+  char buf[BUF_SIZE];
+  char *ch;
+  char s1[] = "Japan\n", s2[] = "printf\n";
+  int line1 = 0, line2 = 0;
+
+  fp=fopen(filename1, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename1);
+    exit(1);
+  }
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    line1++;
+    if (strcmp(buf, s1) == 0){
+      printf("%d行目：%s", line1, buf);
+    }
+  }
+  fclose(fp);
+  fp=fopen(filename2, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename2);
+    exit(1);
+  }
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    line2++;
+    if (strcmp(buf, s2) == 0){
+      printf("%d行目：%s", line2, buf);
+    }
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets1-1.c===
+
+===ここからfile_fgets1-1.cの実行結果===
+9274行目：Japan
+893行目：printf
+===ここまでfile_fgets1-1.cの実行結果===
+
+[02-2]
+1.において，文字列関数を用いて単語を探す代用として 比較演算子==を用いることができない理由を説明してください． 
+
+[解答]
+C言語では、文字列は配列として扱われるため、比較演算子==を用いると文字列の内容を比べているのではなく、その文字列が格納されているメモリ上のアドレスを比較していることになり、単語を探すことはできない。
+
+[02-3]
+BUF_SIZE文字以上ある行を読み込もうとした時点で， エラーメッセージを表示してその場で(exit関数を用いて) 終了するようにしてください． たとえば，BUF_SIZEを6に設定して， 次のファイルのように，短いテキストファイル
+for_report4-2.txt
+
+1
+22
+333
+4444
+55555
+666666
+7777777
+88888888
+999999999
+
+を入力したときには次のように表示するようにして下さい．
+
+1
+22
+333
+4444
+line:5:can't input whole characters.
+
+(ヒント:1行BUF_SIZE文字未満の行を読み込むと， 読み込んだ文字列中に，必ずある文字が含まれています．) 
+
+[解答]
+次にソースプログラムfile_fgets1-3.cを示す：
+
+===ここからfile_fgets1-3.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+#define BUF_SIZE	6
+
+int main(void){
+  FILE *fp;
+  const char *filename="for_report4-2.txt";
+  char buf[BUF_SIZE];
+  char *ch;
+  int line = 0;
+
+  fp=fopen(filename, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename);
+    exit(1);
+  }
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    line++;
+    if (strchr(buf, '\n') == NULL){
+      printf("line%d:can't input whole characters.\n", line);
+      break;
+    }
+    else {
+      printf("%s", buf);
+    }
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets1-3.c===
+
+次にfile_fgets1-3.cの実行結果を示す。
+===ここからfile_fgets1-3.cの実行結果===
+1
+22
+333
+4444
+line5:can't input whole characters.
+===ここまでfile_fgets1-3.cの実行結果===
+
+[02-4]
+file_fgets1.cを改訂して， 次のように， ASCIIのみで書かれた入力テキストファイル内に対して， 特定の文字列がある行数を画面表示して下さい．
+
+    1. TomSawyer1.txtから， 文字列"and"のある行数を数える．
+    2. C.txtから，文字列"not"のある行数を数える． 
+
+ただし，fgets関数1回で必ず1行読み込むことができると仮定して下さい． 例えば，文字列"and"を検索する際，1行に"and"が複数回現れても1行は1行です． (ヒント:適切な文字列関数を用いて下さい． 「単語」でなく「文字列」なので"and"だけでなく"hands"も カウント対象になります．) 
+
+[解答]
+次にソースプログラムfile_fgets1-4.cを示す：
+
+===ここからfile_fgets1-4.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+#define BUF_SIZE	256
+
+int main(void){
+  FILE *fp;
+  const char *filename1="TomSawyer1.txt", *filename2="C.txt";
+  char buf[BUF_SIZE];
+  char *ch;
+  int line1 = 0, line2 = 0;
+
+  fp=fopen(filename1, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename1);
+    exit(1);
+  }
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    if (strstr(buf, "and") != NULL) {
+      line1++;
+    } 
+  }
+  fclose(fp);
+
+  fp=fopen(filename2, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename2);
+    exit(1);
+  }
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    if (strstr(buf, "not") != NULL) {
+      line2++;
+    } 
+  }
+  fclose(fp);
+  printf("TomSawyer1.txt:%d行\n", line1);
+  printf("C.txt:%d行\n", line2);
+  return 0;
+}
+===ここまでfile_fgets1-4.c===
+
+次にfile_fgets1-4.cの実行結果を示す。
+===ここからfile_fgets1-4.cの実行結果===
+TomSawyer1.txt:84行
+C.txt:2行
+===ここまでfile_fgets1-4.cの実行結果===
+
+[02-5]
+問3の解答プログラムを改訂して， BUF_SIZE文字以上ある行を読み込もうとした場合に， BUF_SIZE文字目以上を表示せずに， 再び次の行頭から画面表示するようにして下さい ． たとえば， BUF_SIZEを5に設定して， 次のファイルのように，短いテキストファイル
+for_report4-2.txt
+
+1
+22
+333
+4444
+55555
+666666
+7777777
+88888888
+999999999
+
+を入力したときには 次のように表示するようにしてください．
+
+1
+22
+333
+4444
+5555
+6666
+7777
+8888
+9999
+
+また， BUF_SIZEを5に設定して， 次のファイルのように，短いテキストファイル
+for_report4-2-2.txt
+
+999999999
+88888888
+7777777
+666666
+55555
+4444
+333
+22
+1
+
+を入力したときには 次のように表示されることになります．
+
+9999
+8888
+7777
+6666
+5555
+4444
+333
+22
+1
+
+また， BUF_SIZEを5に設定して， 次のファイルのように，短いテキストファイル
+for_report4-2-3.txt
+
+1
+999999999
+22
+88888888
+333
+7777777
+4444
+666666
+55555
+
+を入力したときには 次のように表示されることになります．
+
+1
+9999
+22
+8888
+333
+7777
+4444
+6666
+5555
+
+[解答]
+次にソースプログラムfile_fgets1-5.cを示す：
+
+===ここからfile_fgets1-5.c===
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+#define BUF_SIZE	5
+
+int main(void){
+  FILE *fp;
+  const char *filename1="for_report4-2.txt", *filename2="for_report4-2-2.txt", *filename3="for_report4-2-3.txt";
+  char buf[BUF_SIZE];
+  char *ch;
+
+  fp=fopen(filename1, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename1);
+    exit(1);
+  }
+  printf("for_report4-2.txt\n");
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    if (strchr(buf, '\n') == NULL){
+      printf("%s", buf);
+      while (strchr(buf, '\n') == NULL){
+        ch=fgets(buf, BUF_SIZE, fp);
+      };
+      printf("\n");
+    }
+    else {
+      printf("%s", buf);
+    }
+  }
+  fclose(fp);
+
+  fp=fopen(filename2, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename2);
+    exit(1);
+  }
+  printf("\nfor_report4-2-2.txt\n");
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    if (strchr(buf, '\n') == NULL){
+      printf("%s", buf);
+      while (strchr(buf, '\n') == NULL){
+        ch=fgets(buf, BUF_SIZE, fp);
+      };
+      printf("\n");
+    }
+    else {
+      printf("%s", buf);
+    }
+  }
+  fclose(fp);
+
+  fp=fopen(filename3, "r");
+  if(fp==NULL){
+    printf("Can't Open File %s\n", filename3);
+    exit(1);
+  }
+  printf("\nfor_report4-2-3.txt\n");
+  while(1){
+    ch=fgets(buf, BUF_SIZE, fp);
+    if(ch==NULL){
+      break;
+    }
+    if (strchr(buf, '\n') == NULL){
+      printf("%s", buf);
+      while (strchr(buf, '\n') == NULL){
+        ch=fgets(buf, BUF_SIZE, fp);
+      };
+      printf("\n");
+    }
+    else {
+      printf("%s", buf);
+    }
+  }
+  fclose(fp);
+  return 0;
+}
+===ここまでfile_fgets1-5.c===
+
+次にfile_fgets1-5.cの実行結果を示す。
+===ここからfile_fgets1-5.cの実行結果===
+for_report4-2.txt
+1
+22
+333
+4444
+5555
+6666
+7777
+8888
+9999
+
+for_report4-2-2.txt
+9999
+8888
+7777
+6666
+5555
+4444
+333
+22
+1
+
+for_report4-2-3.txt
+1
+9999
+22
+8888
+333
+7777
+4444
+6666
+5555
+===ここまでfile_fgets1-5.cの実行結果===
+
+------------------------------
+AF24025 木口颯人
